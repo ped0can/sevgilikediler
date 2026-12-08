@@ -456,4 +456,234 @@
         }
 
         .card {
-          box-shadow: 7px 7px 0 var(--shadow), 11px
+          box-shadow: 7px 7px 0 var(--shadow), 11px 11px 0 var(--ink);
+        }
+
+        .cloud {
+          transform: scale(0.7);
+        }
+
+        .cloud.two {
+          transform: scale(0.5);
+        }
+
+        .photo-strip img {
+          height: 88px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none;
+          scroll-behavior: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div class="cloud one" aria-hidden="true"></div>
+      <div class="cloud two" aria-hidden="true"></div>
+
+      <section class="card" aria-labelledby="main-title">
+        <div class="pixel-heart" aria-hidden="true">
+          <span class="heart-inner"></span>
+        </div>
+
+        <p class="eyebrow">
+          <span>en sevdiğin kedinin sana minnak hediyesi :33</span>
+          <img
+            src="assets/flat-design-pixel-art-cat-in-love-illustration-free-png-Photoroom.png"
+            alt="Birbirine sarılan iki pixel kedi"
+          />
+        </p>
+        <h1 id="main-title">denen ❤️ sazo</h1>
+        <div class="names">Melike + Eren</div>
+        <button
+          id="resetMemories"
+          class="reset-button"
+          type="button"
+          aria-label="Fotoğrafları sıfırla, kalpleri geri getir"
+          title="Kalpleri geri getir"
+          hidden
+        >
+          <img src="assets/button-Photoroom.png" alt="" />
+        </button>
+
+        <p class="message">
+          Yan yana olduğumuzda dünya biraz daha renkli oluyor.
+          Bu küçük site, benim için ne kadar değerli olduğunu hatırlatmak için.
+          Sürprizi aç ve birlikte biriktirdiğimiz anıları bul.
+        </p>
+
+        <p id="tapNote" class="tap-note" hidden>♡ Ekrandaki kalplere dokun! ♡</p>
+        <div id="memoryGrid" class="memory-grid" aria-label="Anı fotoğrafları" hidden></div>
+
+        <div id="secret" class="secret" aria-live="polite">
+          <strong>Yazılımın en tatlı debug'u: sensin. 💖</strong>
+          <br />
+          İyi ki bu dünyadasın, iyi ki benim dünyamdasın.
+        </div>
+
+        <div class="button-row">
+          <button id="reveal" type="button">♡ sürprizi aç</button>
+          <button
+            id="returnToStart"
+            class="return-button"
+            type="button"
+            aria-label="Başlangıç ekranına dön"
+            title="Başlangıca dön"
+            hidden
+          >
+            <img src="assets/images-Photoroom.png" alt="" />
+          </button>
+          <label class="upload-label" for="photos">+ foto ekle</label>
+          <input id="photos" type="file" accept="image/*" multiple />
+        </div>
+
+        <div id="photoStrip" class="photo-strip" aria-label="Eklenen fotoğraflar"></div>
+      </section>
+    </main>
+
+    <script>
+      const revealButton = document.querySelector("#reveal");
+      const secret = document.querySelector("#secret");
+      const tapNote = document.querySelector("#tapNote");
+      const memoryGrid = document.querySelector("#memoryGrid");
+      const resetButton = document.querySelector("#resetMemories");
+      const returnButton = document.querySelector("#returnToStart");
+      const photoInput = document.querySelector("#photos");
+      const photoStrip = document.querySelector("#photoStrip");
+      const memories = [
+        { src: "assets/3r08opxq0ni5cysdcxcb.jpg", alt: "Melike ve Eren'in birlikte olduğu anı" },
+        { src: "assets/u7z2vtyu7k2rpv4jkj4l.jpg", alt: "Birlikte paylaşılan tatlı bir anı" },
+        { src: "assets/aww1dbk5apiiyk0mu8m5.jpg", alt: "Birlikte keşfedilen yerlerden bir anı" },
+        { src: "assets/ys31jowvnzkeqato0dz5.jpg", alt: "Birlikte paylaşılan renkli bir anı" },
+        { src: "assets/u2soft3zfghegjnp7e6s.jpg", alt: "Melike'nin tatlı bir anısı" },
+        { src: "assets/pblbf6fsyxh5fz1n6hyc.jpg", alt: "Melike ve Eren'den bir yakın plan anı" },
+        { src: "assets/ybib2vwuaub7qq9kt3by.jpg", alt: "Melike'den sevimli bir selfie anısı" },
+        { src: "assets/952283369_1446866830941211_5217793278047574147_n.jpg", alt: "Birlikte paylaşılan yeni bir anı" },
+      ];
+      const heartColors = ["#ff8fa3", "#ffa94d", "#f7d154", "#76d7b4", "#70b7ff", "#b493ff", "#ff8ed4", "#ff9f70"];
+      let revealedCount = 0;
+
+      memories.forEach((memory, index) => {
+        const card = document.createElement("button");
+        card.className = "memory-card";
+        card.type = "button";
+        card.style.setProperty("--heart-color", heartColors[index]);
+        card.style.setProperty("--frame-color", heartColors[index]);
+        card.setAttribute("aria-label", `Anı ${index + 1} fotoğrafını aç`);
+
+        const heart = document.createElement("span");
+        heart.className = "heart-art";
+        heart.setAttribute("aria-hidden", "true");
+
+        const image = document.createElement("img");
+        image.src = memory.src;
+        image.alt = memory.alt;
+
+        card.append(heart, image);
+        card.addEventListener("click", () => revealMemory(card));
+        memoryGrid.appendChild(card);
+      });
+
+      revealButton.addEventListener("click", () => {
+        secret.classList.add("open");
+        tapNote.hidden = false;
+        memoryGrid.hidden = false;
+        revealButton.hidden = true;
+        returnButton.hidden = false;
+        createSparks();
+      });
+
+      returnButton.addEventListener("click", () => {
+        memoryGrid.querySelectorAll(".memory-card.revealed").forEach((card) => {
+          card.classList.remove("revealed");
+        });
+        revealedCount = 0;
+        resetButton.hidden = true;
+        secret.classList.remove("open");
+        tapNote.hidden = true;
+        tapNote.textContent = "♡ Ekrandaki kalplere dokun! ♡";
+        memoryGrid.hidden = true;
+        revealButton.hidden = false;
+        returnButton.hidden = true;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      resetButton.addEventListener("click", () => {
+        memoryGrid.querySelectorAll(".memory-card.revealed").forEach((card) => {
+          card.classList.remove("revealed");
+        });
+        revealedCount = 0;
+        resetButton.hidden = true;
+        tapNote.textContent = "♡ Ekrandaki kalplere dokun! ♡";
+        createSparks();
+      });
+
+      photoInput.addEventListener("change", () => {
+        photoStrip.replaceChildren();
+        [...photoInput.files].slice(0, 6).forEach((file) => {
+          const url = URL.createObjectURL(file);
+          const image = document.createElement("img");
+          image.src = url;
+          image.alt = "Sevgiliyle ortak fotoğraf";
+          image.addEventListener("load", () => URL.revokeObjectURL(url), { once: true });
+          photoStrip.appendChild(image);
+        });
+      });
+
+      function revealMemory(card) {
+        if (card.classList.contains("revealed")) {
+          return;
+        }
+
+        card.classList.add("revealed");
+        revealedCount += 1;
+        createGlints(card);
+
+        if (revealedCount === memories.length) {
+          tapNote.textContent = "Tüm anılar açıldı! Baştan başlamak için kalbe bas ✨";
+          resetButton.hidden = false;
+          createSparks();
+        }
+      }
+
+      function createGlints(card) {
+        const bounds = card.getBoundingClientRect();
+        const colors = ["#ff6fb1", "#ffe66d", "#8ce8cf", "#a68cff", "#70b7ff"];
+
+        for (let i = 0; i < 12; i++) {
+          const glint = document.createElement("span");
+          glint.className = "pixel-glint";
+          glint.style.left = `${bounds.left + bounds.width / 2}px`;
+          glint.style.top = `${bounds.top + bounds.height / 2}px`;
+          glint.style.setProperty("--glint-color", colors[i % colors.length]);
+          glint.style.setProperty("--x", `${(Math.random() - 0.5) * 150}px`);
+          glint.style.setProperty("--y", `${(Math.random() - 0.5) * 150}px`);
+          document.body.appendChild(glint);
+          glint.addEventListener("animationend", () => glint.remove(), { once: true });
+        }
+      }
+
+      function createSparks() {
+        const colors = ["#f8b8ca", "#dcd1f3", "#bfe3d0", "#f5dda0"];
+
+        for (let i = 0; i < 28; i++) {
+          const spark = document.createElement("span");
+          spark.className = "spark";
+          spark.style.left = `${45 + Math.random() * 10}%`;
+          spark.style.top = `${42 + Math.random() * 10}%`;
+          spark.style.background = colors[i % colors.length];
+          spark.style.setProperty("--x", `${(Math.random() - 0.5) * 420}px`);
+          spark.style.setProperty("--y", `${(Math.random() - 0.5) * 420}px`);
+          document.body.appendChild(spark);
+          spark.addEventListener("animationend", () => spark.remove(), { once: true });
+        }
+      }
+    </script>
+  </body>
+</html>
