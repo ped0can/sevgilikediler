@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fff4f8" />
+    <title>Melike & Eren</title>
+    <style>
+      :root {
+        --ink: #5c4a66;
+        --pink: #f8b8ca;
+        --pink-dark: #df829f;
+        --cream: #fffaf2;
+        --lavender: #dcd1f3;
+        --mint: #bfe3d0;
+        --yellow: #f5dda0;
+        --shadow: #bdaabe;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        overflow-x: hidden;
+        color: var(--ink);
+        background:
+          linear-gradient(rgba(92, 74, 102, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(92, 74, 102, 0.04) 1px, transparent 1px),
+          #fff8fb;
+        background-size: 24px 24px;
+        font-family: "Courier New", monospace;
+      }
+
+      .page {
+        position: relative;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 32px 16px;
+      }
+
+      .cloud {
+        position: absolute;
+        width: 88px;
+        height: 24px;
+        border: 4px solid #d4c5d5;
+        border-radius: 0;
+        background: var(--cream);
+        box-shadow: 20px -16px 0 -4px var(--cream), 20px -16px 0 0 #d4c5d5,
+          44px -4px 0 -4px var(--cream), 44px -4px 0 0 #d4c5d5;
+        opacity: 0.72;
+      }
+
+      .cloud.one {
+        left: 7%;
+        top: 11%;
+      }
+
+      .cloud.two {
+        right: 8%;
+        top: 24%;
+        transform: scale(0.72);
+      }
+
+      .card {
+        position: relative;
+        z-index: 2;
+        width: min(680px, 100%);
+        text-align: center;
+        border: 4px solid var(--ink);
+        border-radius: 8px;
+        background: rgba(255, 250, 242, 0.96);
+        box-shadow:
+          10px 10px 0 var(--shadow),
+          14px 14px 0 var(--ink);
+        padding: clamp(28px, 7vw, 52px);
+      }
+
+      .pixel-heart {
+        width: 92px;
+        height: 92px;
+        margin: 0 auto 24px;
+        position: relative;
+        filter: drop-shadow(6px 6px 0 var(--lavender));
+        animation: float 2.2s steps(4, end) infinite;
+      }
+
+      .pixel-heart::before,
+      .pixel-heart::after {
+        content: "";
+        position: absolute;
+        background: var(--pink);
+        border: 4px solid var(--ink);
+      }
+
+      .pixel-heart::before {
+        width: 44px;
+        height: 44px;
+        left: 5px;
+        top: 5px;
+        border-radius: 8px 8px 0 8px;
+        transform: rotate(-45deg);
+      }
+
+      .pixel-heart::after {
+        width: 44px;
+        height: 44px;
+        right: 5px;
+        top: 5px;
+        border-radius: 8px 8px 8px 0;
+        transform: rotate(45deg);
+      }
+
+      .heart-inner {
+        position: absolute;
+        z-index: 2;
+        left: 44px;
+        top: 46px;
+        width: 10px;
+        height: 10px;
+        background: #fff;
+        box-shadow: -12px 12px 0 #fff;
+      }
+
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        max-width: 100%;
+        margin: 0 auto 12px;
+        color: var(--pink-dark);
+        font-size: clamp(12px, 3vw, 16px);
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .eyebrow img {
+        flex: 0 0 auto;
+        width: clamp(50px, 12vw, 68px);
+        height: clamp(50px, 12vw, 68px);
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(25px, 7vw, 46px);
+        line-height: 1.05;
+        letter-spacing: -2px;
+        white-space: nowrap;
+      }
+
+      .names {
+        display: inline-block;
+        margin: 18px 0 12px;
+        padding: 8px 14px;
+        border: 3px solid var(--ink);
+        background: var(--lavender);
+        box-shadow: 4px 4px 0 var(--pink);
+        font-size: clamp(15px, 3vw, 20px);
+        font-weight: 700;
+      }
+
+      .reset-button {
+        display: block;
+        width: 64px;
+        height: 64px;
+        margin: -8px auto 20px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+
+      .reset-button[hidden] {
+        display: none;
+      }
+
+      .reset-button img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+      }
+
+      .message {
+        max-width: 520px;
+        margin: 0 auto 26px;
+        line-height: 1.8;
+        font-size: clamp(15px, 3vw, 18px);
+      }
+
+      .tap-note {
+        margin: -10px 0 20px;
+        color: #f04e9b;
+        font-family: "Comic Sans MS", "Trebuchet MS", cursive;
+        font-size: clamp(18px, 4vw, 23px);
+        font-weight: 900;
+        text-shadow: 2px 2px 0 #ffe66d;
+        transform: rotate(-1deg);
+      }
+
+      .tap-note[hidden] {
+        display: none;
+      }
+
+      .memory-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: clamp(10px, 3vw, 18px);
+        width: min(100%, 480px);
+        margin: 0 auto 22px;
+      }
+
+      .memory-grid[hidden] {
+        display: none;
+      }
+
+      .memory-card {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1;
+        padding: 0;
+        overflow: visible;
+        border: 4px solid transparent;
+        background: transparent;
+        box-shadow: none;
+        transition: transform 0.18s steps(3, end), box-shadow 0.2s;
+      }
+
+      .memory-card:hover:not(.revealed) {
+        transform: translateY(-5px);
+      }
+
+      .memory-card:active {
+        transform: scale(0.94);
+        box-shadow: none;
+      }
+
+      .memory-card:focus-visible {
+        outline: 3px dashed #f04e9b;
+        outline-offset: 5px;
+      }
+
+      .heart-art {
+        position: absolute;
+        inset: 12%;
+        background: var(--heart-color);
+        clip-path: polygon(
+          20% 0, 40% 0, 40% 10%, 60% 10%, 60% 0, 80% 0, 80% 10%,
+          90% 10%, 90% 20%, 100% 20%, 100% 50%, 90% 50%, 90% 60%,
+          80% 60%, 80% 70%, 70% 70%, 70% 80%, 60% 80%, 60% 90%,
+          50% 90%, 50% 100%, 40% 100%, 40% 90%, 30% 90%, 30% 80%,
+          20% 80%, 20% 70%, 10% 70%, 10% 60%, 0 60%, 0 20%,
+          10% 20%, 10% 10%, 20% 10%
+        );
+        filter: drop-shadow(3px 4px 0 var(--ink));
+        animation: heart-bob 1.8s steps(4, end) infinite;
+      }
+
+      .memory-card img {
+        display: none;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .memory-card.revealed {
+        border-color: var(--frame-color);
+        background: var(--cream);
+        box-shadow:
+          0 0 0 3px var(--cream),
+          0 0 0 6px var(--frame-color),
+          0 0 20px 7px var(--frame-color),
+          5px 5px 0 var(--ink);
+        animation: photo-pop 0.35s steps(5, end) both;
+      }
+
+      .memory-card.revealed .heart-art {
+        display: none;
+      }
+
+      .memory-card.revealed img {
+        display: block;
+      }
+
+      .secret {
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        margin: 0 auto;
+        max-width: 520px;
+        border: 0 solid var(--ink);
+        background: #fff;
+        transition: max-height 0.6s steps(8, end), opacity 0.3s, margin 0.3s,
+          padding 0.3s, border-width 0.3s;
+      }
+
+      .secret.open {
+        max-height: 180px;
+        opacity: 1;
+        margin: 0 auto 24px;
+        padding: 16px;
+        border-width: 3px;
+      }
+
+      .button-row {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+      }
+
+      button,
+      .upload-label {
+        appearance: none;
+        border: 3px solid var(--ink);
+        border-radius: 4px;
+        background: var(--pink);
+        color: var(--ink);
+        box-shadow: 5px 5px 0 var(--ink);
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 800;
+        padding: 12px 16px;
+        transition: transform 0.08s, box-shadow 0.08s;
+      }
+
+      button:active,
+      .upload-label:active {
+        transform: translate(5px, 5px);
+        box-shadow: 0 0 0 var(--ink);
+      }
+
+      .upload-label {
+        background: var(--mint);
+      }
+
+      .return-button {
+        width: 132px;
+        height: 50px;
+        padding: 2px 6px;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .return-button[hidden] {
+        display: none;
+      }
+
+      .return-button img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      #photos {
+        display: none;
+      }
+
+      .photo-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 20px;
+      }
+
+      .photo-strip img {
+        width: 100%;
+        height: 112px;
+        object-fit: cover;
+        border: 3px solid var(--ink);
+        background: var(--cream);
+        image-rendering: pixelated;
+      }
+
+      .photo-strip:empty {
+        display: none;
+      }
+
+      .spark {
+        position: fixed;
+        z-index: 1;
+        width: 10px;
+        height: 10px;
+        pointer-events: none;
+        background: var(--pink);
+        border: 2px solid var(--ink);
+        animation: burst 1.2s steps(10, end) forwards;
+      }
+
+      .pixel-glint {
+        position: fixed;
+        z-index: 4;
+        width: 8px;
+        height: 8px;
+        pointer-events: none;
+        background: var(--glint-color);
+        box-shadow: 0 0 8px var(--glint-color);
+        animation: glint 0.7s steps(5, end) forwards;
+      }
+
+      @keyframes float {
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+
+      @keyframes heart-bob {
+        50% {
+          transform: translateY(-5px) scale(1.05);
+        }
+      }
+
+      @keyframes photo-pop {
+        0% {
+          opacity: 0;
+          transform: scale(0.65) rotate(-5deg);
+        }
+        70% {
+          transform: scale(1.08) rotate(2deg);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) rotate(0);
+        }
+      }
+
+      @keyframes glint {
+        to {
+          transform: translate(var(--x), var(--y)) scale(0.2) rotate(90deg);
+          opacity: 0;
+        }
+      }
+
+      @keyframes burst {
+        to {
+          transform: translate(var(--x), var(--y)) rotate(180deg);
+          opacity: 0;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .page {
+          align-items: start;
+          padding-top: 52px;
+        }
+
+        .card {
+          box-shadow: 7px 7px 0 var(--shadow), 11px 11px 0 var(--ink);
+        }
+
+        .cloud {
+          transform: scale(0.7);
+        }
+
+        .cloud.two {
+          transform: scale(0.5);
+        }
+
+        .photo-strip img {
+          height: 88px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none;
+          scroll-behavior: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div class="cloud one" aria-hidden="true"></div>
+      <div class="cloud two" aria-hidden="true"></div>
+
+      <section class="card" aria-labelledby="main-title">
+        <div class="pixel-heart" aria-hidden="true">
+          <span class="heart-inner"></span>
+        </div>
+
+        <p class="eyebrow">
+          <span>en sevdiğin kedinin sana minnak hediyesi :33</span>
+          <img
+            src="assets/flat-design-pixel-art-cat-in-love-illustration-free-png-Photoroom.png"
+            alt="Birbirine sarılan iki pixel kedi"
+          />
+        </p>
+        <h1 id="main-title">denen ❤️ sazo</h1>
+        <div class="names">Melike + Eren</div>
+        <button
+          id="resetMemories"
+          class="reset-button"
+          type="button"
+          aria-label="Fotoğrafları sıfırla, kalpleri geri getir"
+          title="Kalpleri geri getir"
+          hidden
+        >
+          <img src="assets/button-Photoroom.png" alt="" />
+        </button>
+
+        <p class="message">
+          Yan yana olduğumuzda dünya biraz daha renkli oluyor.
+          Bu küçük site, benim için ne kadar değerli olduğunu hatırlatmak için.
+          Sürprizi aç ve birlikte biriktirdiğimiz anıları bul.
+        </p>
+
+        <p id="tapNote" class="tap-note" hidden>♡ Ekrandaki kalplere dokun! ♡</p>
+        <div id="memoryGrid" class="memory-grid" aria-label="Anı fotoğrafları" hidden></div>
+
+        <div id="secret" class="secret" aria-live="polite">
+          <strong>Yazılımın en tatlı debug'u: sensin. 💖</strong>
+          <br />
+          İyi ki bu dünyadasın, iyi ki benim dünyamdasın.
+        </div>
+
+        <div class="button-row">
+          <button id="reveal" type="button">♡ sürprizi aç</button>
+          <button
+            id="returnToStart"
+            class="return-button"
+            type="button"
+            aria-label="Başlangıç ekranına dön"
+            title="Başlangıca dön"
+            hidden
+          >
+            <img src="assets/images-Photoroom.png" alt="" />
+          </button>
+          <label class="upload-label" for="photos">+ foto ekle</label>
+          <input id="photos" type="file" accept="image/*" multiple />
+        </div>
+
+        <div id="photoStrip" class="photo-strip" aria-label="Eklenen fotoğraflar"></div>
+      </section>
+    </main>
+
+    <script>
+      const revealButton = document.querySelector("#reveal");
+      const secret = document.querySelector("#secret");
+      const tapNote = document.querySelector("#tapNote");
+      const memoryGrid = document.querySelector("#memoryGrid");
+      const resetButton = document.querySelector("#resetMemories");
+      const returnButton = document.querySelector("#returnToStart");
+      const photoInput = document.querySelector("#photos");
+      const photoStrip = document.querySelector("#photoStrip");
+      const memories = [
+        { src: "assets/3r08opxq0ni5cysdcxcb.jpg", alt: "Melike ve Eren'in birlikte olduğu anı" },
+        { src: "assets/u7z2vtyu7k2rpv4jkj4l.jpg", alt: "Birlikte paylaşılan tatlı bir anı" },
+        { src: "assets/aww1dbk5apiiyk0mu8m5.jpg", alt: "Birlikte keşfedilen yerlerden bir anı" },
+        { src: "assets/ys31jowvnzkeqato0dz5.jpg", alt: "Birlikte paylaşılan renkli bir anı" },
+        { src: "assets/u2soft3zfghegjnp7e6s.jpg", alt: "Melike'nin tatlı bir anısı" },
+        { src: "assets/pblbf6fsyxh5fz1n6hyc.jpg", alt: "Melike ve Eren'den bir yakın plan anı" },
+        { src: "assets/ybib2vwuaub7qq9kt3by.jpg", alt: "Melike'den sevimli bir selfie anısı" },
+        { src: "assets/952283369_1446866830941211_5217793278047574147_n.jpg", alt: "Birlikte paylaşılan yeni bir anı" },
+      ];
+      const heartColors = ["#ff8fa3", "#ffa94d", "#f7d154", "#76d7b4", "#70b7ff", "#b493ff", "#ff8ed4", "#ff9f70"];
+      let revealedCount = 0;
+
+      memories.forEach((memory, index) => {
+        const card = document.createElement("button");
+        card.className = "memory-card";
+        card.type = "button";
+        card.style.setProperty("--heart-color", heartColors[index]);
+        card.style.setProperty("--frame-color", heartColors[index]);
+        card.setAttribute("aria-label", `Anı ${index + 1} fotoğrafını aç`);
+
+        const heart = document.createElement("span");
+        heart.className = "heart-art";
+        heart.setAttribute("aria-hidden", "true");
+
+        const image = document.createElement("img");
+        image.src = memory.src;
+        image.alt = memory.alt;
+
+        card.append(heart, image);
+        card.addEventListener("click", () => revealMemory(card));
+        memoryGrid.appendChild(card);
+      });
+
+      revealButton.addEventListener("click", () => {
+        secret.classList.add("open");
+        tapNote.hidden = false;
+        memoryGrid.hidden = false;
+        revealButton.hidden = true;
+        returnButton.hidden = false;
+        createSparks();
+      });
+
+      returnButton.addEventListener("click", () => {
+        memoryGrid.querySelectorAll(".memory-card.revealed").forEach((card) => {
+          card.classList.remove("revealed");
+        });
+        revealedCount = 0;
+        resetButton.hidden = true;
+        secret.classList.remove("open");
+        tapNote.hidden = true;
+        tapNote.textContent = "♡ Ekrandaki kalplere dokun! ♡";
+        memoryGrid.hidden = true;
+        revealButton.hidden = false;
+        returnButton.hidden = true;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      resetButton.addEventListener("click", () => {
+        memoryGrid.querySelectorAll(".memory-card.revealed").forEach((card) => {
+          card.classList.remove("revealed");
+        });
+        revealedCount = 0;
+        resetButton.hidden = true;
+        tapNote.textContent = "♡ Ekrandaki kalplere dokun! ♡";
+        createSparks();
+      });
+
+      photoInput.addEventListener("change", () => {
+        photoStrip.replaceChildren();
+        [...photoInput.files].slice(0, 6).forEach((file) => {
+          const url = URL.createObjectURL(file);
+          const image = document.createElement("img");
+          image.src = url;
+          image.alt = "Sevgiliyle ortak fotoğraf";
+          image.addEventListener("load", () => URL.revokeObjectURL(url), { once: true });
+          photoStrip.appendChild(image);
+        });
+      });
+
+      function revealMemory(card) {
+        if (card.classList.contains("revealed")) {
+          return;
+        }
+
+        card.classList.add("revealed");
+        revealedCount += 1;
+        createGlints(card);
+
+        if (revealedCount === memories.length) {
+          tapNote.textContent = "Tüm anılar açıldı! Baştan başlamak için kalbe bas ✨";
+          resetButton.hidden = false;
+          createSparks();
+        }
+      }
+
+      function createGlints(card) {
+        const bounds = card.getBoundingClientRect();
+        const colors = ["#ff6fb1", "#ffe66d", "#8ce8cf", "#a68cff", "#70b7ff"];
+
+        for (let i = 0; i < 12; i++) {
+          const glint = document.createElement("span");
+          glint.className = "pixel-glint";
+          glint.style.left = `${bounds.left + bounds.width / 2}px`;
+          glint.style.top = `${bounds.top + bounds.height / 2}px`;
+          glint.style.setProperty("--glint-color", colors[i % colors.length]);
+          glint.style.setProperty("--x", `${(Math.random() - 0.5) * 150}px`);
+          glint.style.setProperty("--y", `${(Math.random() - 0.5) * 150}px`);
+          document.body.appendChild(glint);
+          glint.addEventListener("animationend", () => glint.remove(), { once: true });
+        }
+      }
+
+      function createSparks() {
+        const colors = ["#f8b8ca", "#dcd1f3", "#bfe3d0", "#f5dda0"];
+
+        for (let i = 0; i < 28; i++) {
+          const spark = document.createElement("span");
+          spark.className = "spark";
+          spark.style.left = `${45 + Math.random() * 10}%`;
+          spark.style.top = `${42 + Math.random() * 10}%`;
+          spark.style.background = colors[i % colors.length];
+          spark.style.setProperty("--x", `${(Math.random() - 0.5) * 420}px`);
+          spark.style.setProperty("--y", `${(Math.random() - 0.5) * 420}px`);
+          document.body.appendChild(spark);
+          spark.addEventListener("animationend", () => spark.remove(), { once: true });
+        }
+      }
+    </script>
+  </body>
+</html>
