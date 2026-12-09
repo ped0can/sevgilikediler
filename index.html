@@ -1088,12 +1088,36 @@
             await writable.close();
           } else {
             const dataUrl = canvas.toDataURL("image/png");
+            const base64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+            const binary = atob(base64);
+            const bytes = new Uint8Array(binary.length);
+            for (let byteIndex = 0; byteIndex < binary.length; byteIndex++) {
+              bytes[byteIndex] = binary.charCodeAt(byteIndex);
+            }
+
+            const file = new File([bytes], "melike-eren-anilar.png", { type: "image/png" });
+            const isChromeOnIOS = /CriOS/i.test(navigator.userAgent);
+            if (
+              isChromeOnIOS &&
+              typeof navigator.share === "function" &&
+              typeof navigator.canShare === "function" &&
+              navigator.canShare({ files: [file] })
+            ) {
+              downloadNote.textContent = "Açılan menüden Dosyalara Kaydet'i seç.";
+              downloadNote.hidden = false;
+              await navigator.share({ files: [file], title: "Melike + Eren anı kartı" });
+              return;
+            }
+
+            const blob = new Blob([bytes], { type: "image/png" });
+            const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
-            link.href = dataUrl;
+            link.href = url;
             link.download = "melike-eren-anilar.png";
             document.body.appendChild(link);
             link.click();
             link.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 60000);
           }
         } catch (error) {
           if (error instanceof DOMException && error.name === "AbortError") {
