@@ -1006,6 +1006,21 @@
 
           const index = selectedMemoryIndex;
           const image = memoryGrid.children[index].querySelector("img");
+          if (!image.complete) {
+            await new Promise((resolve, reject) => {
+              image.addEventListener("load", resolve, { once: true });
+              image.addEventListener("error", () => reject(new Error("Anı fotoğrafı yüklenemedi.")), {
+                once: true,
+              });
+            });
+          }
+          if (image.naturalWidth === 0 || image.naturalHeight === 0) {
+            throw new Error("Anı fotoğrafı geçerli boyutlarda yüklenemedi.");
+          }
+          if (typeof image.decode === "function") {
+            await image.decode();
+          }
+
           const canvas = document.createElement("canvas");
           canvas.width = 1200;
           canvas.height = 1500;
@@ -1076,7 +1091,8 @@
           link.remove();
           window.setTimeout(() => URL.revokeObjectURL(url), 1000);
         } catch (error) {
-          downloadNote.textContent = "Pixel kartı oluşturulamadı. Tarayıcıda tekrar deneyebilir misin?";
+          const reason = error instanceof Error ? error.message : String(error);
+          downloadNote.textContent = `Pixel kartı oluşturulamadı: ${reason}`;
           downloadNote.hidden = false;
           console.error("Anı kartı oluşturulamadı.", error);
         } finally {
