@@ -2681,6 +2681,7 @@
       let firebaseInitializationPromise = null;
       let drawingDataLoaded = false;
       let drawingSyncError = false;
+      let drawingErrorDetails = "";
       let clearingDrawing = false;
       let legacyDrawingMigrationStarted = false;
       let legacyDrawingMigrationPromise = null;
@@ -2970,17 +2971,12 @@
         if (!firebaseInitializationPromise) {
           firebaseInitializationPromise = Promise.all([
             import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
-            import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
             import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"),
-          ]).then(async ([appApi, authApi, databaseApi]) => {
+          ]).then(([appApi, databaseApi]) => {
             const app = firebaseAppInstance || appApi.initializeApp(firebaseConfig);
             firebaseAppInstance = app;
-            const auth = authApi.getAuth(app);
-            if (!auth.currentUser) {
-              await authApi.signInAnonymously(auth);
-            }
-            const database = databaseApi.getDatabase(app);
-            const strokesRef = databaseApi.ref(database, "sharedDrawings/main/strokes");
+            const database = databaseApi.getDatabase(app, firebaseConfig.databaseURL);
+            const strokesRef = databaseApi.ref(database, "cizim");
             return { databaseApi, database, strokesRef };
           }).catch((error) => {
             firebaseInitializationPromise = null;
@@ -3017,6 +3013,7 @@
                 drawingDataLoaded = true;
                 drawingSyncError = Array.from(pendingDrawingStrokes.values())
                   .some((entry) => entry.failed);
+                drawingErrorDetails = drawingSyncError ? drawingErrorDetails : "";
                 redrawDrawing();
                 if (invalidStrokeCount) {
                   showDrawingNotice("Bazı ortak çizgiler okunamadı; diğer çizgiler korundu.");
@@ -3038,23 +3035,14 @@
                 drawingSubscription = null;
                 drawingDataLoaded = false;
                 drawingSyncError = true;
-                showDrawingNotice("Ortak çizimler yüklenemedi. Firebase'de Anonim oturum açmayı ve veritabanı kurallarını kontrol et.");
-                drawingSavedStatus.textContent = "Firebase bağlantısı başarısız.";
-                console.error("Ortak çizimler Firebase'den yüklenemedi.", error);
+                setDrawingFirebaseError("okuma", error);
               },
             );
             retryPendingDrawingWrites();
           })
           .catch((error) => {
             drawingDataLoaded = false;
-            drawingSyncError = true;
-            drawingSavedStatus.textContent = "Firebase bağlantısı başarısız.";
-            showDrawingNotice(
-              error.code === "auth/configuration-not-found"
-                ? "Firebase Authentication'da Anonim oturum açmayı etkinleştir."
-                : "Ortak çizimlere bağlanılamadı. İnternet bağlantısını ve Firebase ayarlarını kontrol et.",
-            );
-            console.error("Firebase çizim bağlantısı başlatılamadı.", error);
+            setDrawingFirebaseError("bağlantı", error);
           })
           .finally(() => {
             drawingSubscriptionPromise = null;
@@ -3180,17 +3168,17 @@
               return true;
             } catch (error) {
               console.error("Önceki çizginin Firebase'e aktarımı başarısız.", error);
-              return false;
+              return error;
             }
           }));
-          if (results.some((saved) => !saved)) {
-            throw new Error("Önceki çizimin tüm çizgileri Firebase'e aktarılamadı.");
+          const migrationError = results.find((result) => result !== true);
+          if (migrationError) {
+            throw migrationError;
           }
           window.localStorage.setItem(legacyDrawingMigrationKey, "done");
           window.localStorage.removeItem(legacyDrawingMigrationIdKey);
         } catch (error) {
-          showDrawingNotice("Önceki çizim buluta aktarılamadı. Firebase kurallarını kontrol et.");
-          console.error("Önceki çizim Firebase'e aktarılamadı.", error);
+          setDrawingFirebaseError("eski çizimi aktarma", error);
         }
       }
 
@@ -3225,13 +3213,7 @@
             .catch((error) => {
               entry.inFlight = false;
               entry.failed = true;
-              drawingSyncError = true;
-              showDrawingNotice(
-                error.code === "auth/configuration-not-found"
-                  ? "Çizimi ortak kaydetmek için Firebase Authentication'da Anonim oturum açmayı etkinleştir."
-                  : "Çizim buluta kaydedilemedi. İnternet bağlantısını ve Firebase kurallarını kontrol et.",
-              );
-              console.error("Çizim Firebase'e kaydedilemedi.", error);
+              setDrawingFirebaseError("yazma", error);
               updateDrawingSavedStatus();
             })
             .finally(() => pendingDrawingWrites.delete(write));
@@ -3258,6 +3240,7 @@
         }
         drawingSyncError = Array.from(pendingDrawingStrokes.values())
           .some((pendingStroke) => pendingStroke.failed);
+        drawingErrorDetails = drawingSyncError ? drawingErrorDetails : "";
         redrawDrawing();
         if (!drawingSyncError) {
           drawingNotice.hidden = true;
@@ -3268,7 +3251,7 @@
       function updateDrawingSavedStatus() {
         const strokeCount = getVisibleDrawingStrokes().length;
         if (drawingSyncError) {
-          drawingSavedStatus.textContent = "Bulut eşitlemesi başarısız · bağlantını ve ayarları kontrol et";
+          drawingSavedStatus.textContent = `Bulut eşitlemesi başarısız · ${drawingErrorDetails || "hata ayrıntısı konsolda"}`;
         } else if (!drawingDataLoaded) {
           drawingSavedStatus.textContent = "Ortak çizimlere bağlanılıyor…";
         } else if (pendingDrawingStrokes.size) {
@@ -3283,6 +3266,21 @@
         drawingNotice.hidden = false;
       }
 
+      function getFirebaseErrorDetail(error) {
+        return error && (error.code || error.message)
+          ? error.code || error.message
+          : "bilinmeyen hata";
+      }
+
+      function setDrawingFirebaseError(operation, error) {
+        const detail = getFirebaseErrorDetail(error);
+        drawingSyncError = true;
+        drawingErrorDetails = `${operation}: ${detail}`;
+        drawingSavedStatus.textContent = `Firebase ${operation} hatası · ${detail}`;
+        showDrawingNotice(`Firebase ${operation} hatası: ${detail}`);
+        console.error(`Firebase ${operation} hatası.`, error);
+      }
+
       async function clearSavedDrawing() {
         if (!window.confirm("Kaydedilmiş tüm çizimi silmek istediğine emin misin?")) {
           return;
@@ -3294,6 +3292,7 @@
 
         clearingDrawing = true;
         clearDrawingButton.disabled = true;
+        drawingSavedStatus.textContent = "Çizimler Firebase'den siliniyor…";
         if (currentStroke) {
           finishDrawing();
         }
@@ -3307,9 +3306,7 @@
           drawingStrokesRef = strokesRef;
           await databaseApi.remove(strokesRef);
         } catch (error) {
-          drawingSyncError = true;
-          showDrawingNotice("Ortak çizimler silinemedi. İnternet bağlantısını ve Firebase kurallarını kontrol et.");
-          console.error("Ortak çizimler Firebase'den silinemedi.", error);
+          setDrawingFirebaseError("silme", error);
           updateDrawingSavedStatus();
           clearingDrawing = false;
           clearDrawingButton.disabled = false;
@@ -3328,6 +3325,7 @@
         pendingDrawingStrokes.clear();
         drawingDataLoaded = true;
         drawingSyncError = false;
+        drawingErrorDetails = "";
         redrawDrawing();
         drawingNotice.hidden = true;
         updateDrawingSavedStatus();
