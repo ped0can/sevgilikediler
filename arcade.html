@@ -249,7 +249,8 @@
       for(let i=0;i<18;i++) cctx.fillRect((i*73)%420,(i*47+8)%520,2,2);
       objects.forEach(obj=>{
         let key=obj.type==="normal"? "fish":obj.type==="gold"?"gold":obj.type==="heart"?"heart":"bombObj";
-        cctx.drawImage(images[key],obj.x,obj.y,obj.size,obj.size);
+        const drawX=obj.type==="heart"?obj.x+(48-obj.size)/2:obj.x;
+        cctx.drawImage(images[key],drawX,obj.y,obj.size,obj.size);
         if (DEBUG_HITBOX && obj.type==="bomb") {
           const bombRadius=obj.size*BOMB_HITBOX_RADIUS_RATIO;
           cctx.beginPath();
@@ -277,7 +278,7 @@
     function spawnCatchObject(){
       const roll=Math.random(); let type="normal";
       if(roll>.985) type="gold"; else if(roll>.94) type="heart"; else if(roll>.72) type="bomb";
-      const size=type==="bomb"?56:48;
+      const size=type==="bomb"?56:type==="heart"?34:48;
       objects.push({type,x:20+Math.random()*352,y:-60,size,speed:type==="gold"?5.2:2.1+Math.random()*2});
     }
     function catchStep(){
