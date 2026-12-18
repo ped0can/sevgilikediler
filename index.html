@@ -1180,6 +1180,22 @@
         filter: drop-shadow(0 5px 8px rgba(48, 130, 149, 0.2));
       }
 
+      .return-button .return-button-fallback {
+        display: inline-block;
+        padding: 8px 11px;
+        border: 1px solid rgba(255, 255, 255, 0.96);
+        border-radius: 999px;
+        background: linear-gradient(180deg, #fff, #b6edf1);
+        color: #2d6980;
+        font-size: 12px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .return-button .return-button-fallback[hidden] {
+        display: none;
+      }
+
       .photo-strip img {
         border: 3px solid rgba(255, 255, 255, 0.94);
         border-radius: 14px;
@@ -2156,7 +2172,7 @@
 
       .drawing-workspace {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 76px;
+        grid-template-columns: minmax(0, 1fr) minmax(220px, 280px) 76px;
         align-items: stretch;
         gap: 13px;
       }
@@ -2300,6 +2316,144 @@
         text-align: center;
       }
 
+      .sticky-notes-panel {
+        min-width: 0;
+        min-height: 300px;
+        height: min(62vh, 590px);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 13px;
+        border: 1px solid rgba(255, 255, 255, 0.94);
+        border-radius: 20px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(220, 247, 250, 0.72));
+        box-shadow: inset 0 2px 0 #fff, 0 8px 22px rgba(49, 126, 148, 0.12);
+      }
+
+      .sticky-notes-heading {
+        margin: 0;
+        color: #3d7d8e;
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+      }
+
+      .sticky-note-form {
+        display: grid;
+        gap: 8px;
+      }
+
+      #stickyNoteText {
+        width: 100%;
+        min-height: 72px;
+        resize: vertical;
+        padding: 11px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.98);
+        border-radius: 13px;
+        outline: none;
+        background: rgba(255, 251, 211, 0.94);
+        color: #5d6d69;
+        box-shadow: inset 0 2px 5px rgba(151, 134, 62, 0.08), 0 4px 10px rgba(49, 126, 148, 0.08);
+        font: 700 13px/1.45 "Trebuchet MS", "Segoe UI", sans-serif;
+      }
+
+      #stickyNoteText:focus {
+        border-color: #f28dbc;
+        box-shadow: 0 0 0 3px rgba(242, 141, 188, 0.18);
+      }
+
+      #addStickyNote {
+        justify-self: end;
+        min-height: 38px;
+        padding: 8px 13px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #fff, #ffd9e9);
+        color: #9e4c75;
+        font-size: 12px;
+      }
+
+      .sticky-note-list {
+        min-height: 0;
+        flex: 1;
+        display: grid;
+        align-content: start;
+        gap: 9px;
+        overflow-y: auto;
+        padding-right: 3px;
+      }
+
+      .sticky-note-empty {
+        margin: 6px 0;
+        color: #799aa4;
+        font-size: 12px;
+        line-height: 1.5;
+        text-align: center;
+      }
+
+      .sticky-note {
+        position: relative;
+        min-height: 82px;
+        padding: 12px 34px 27px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 12px 12px 14px 12px;
+        background: linear-gradient(145deg, #fffbe5 0%, #fff4a9 70%, #f6df79 100%);
+        color: #665a3b;
+        box-shadow: 0 7px 14px rgba(113, 137, 118, 0.14);
+        transform: rotate(var(--note-rotation, -0.5deg));
+        animation: sticky-note-pop 0.28s ease-out;
+      }
+
+      .sticky-note:nth-child(3n + 2) {
+        --note-rotation: 0.7deg;
+        background: linear-gradient(145deg, #fff7fb 0%, #ffdbea 72%, #f3bdd6 100%);
+        color: #74505f;
+      }
+
+      .sticky-note:nth-child(3n) {
+        --note-rotation: -0.8deg;
+        background: linear-gradient(145deg, #efffff 0%, #bfeef0 72%, #98dce2 100%);
+        color: #4f7377;
+      }
+
+      .sticky-note-message {
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 1.45;
+      }
+
+      .sticky-note-time {
+        position: absolute;
+        left: 12px;
+        bottom: 8px;
+        font-size: 9px;
+        font-weight: 900;
+        opacity: 0.72;
+      }
+
+      .delete-sticky-note {
+        position: absolute;
+        top: 7px;
+        right: 7px;
+        width: 25px;
+        height: 25px;
+        min-height: 25px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.72);
+        color: #866174;
+        font-size: 15px;
+        line-height: 25px;
+      }
+
+      @keyframes sticky-note-pop {
+        from { opacity: 0; transform: translateY(7px) scale(0.96) rotate(-2deg); }
+        to { opacity: 1; transform: translateY(0) scale(1) rotate(var(--note-rotation, -0.5deg)); }
+      }
+
       @media (max-width: 560px) {
         .drawing-screen {
           align-items: start;
@@ -2338,6 +2492,14 @@
         .drawing-paper {
           min-height: 270px;
           height: min(58vh, 510px);
+          border-radius: 17px;
+        }
+
+        .sticky-notes-panel {
+          grid-column: 1 / -1;
+          grid-row: 2;
+          min-height: 240px;
+          height: 320px;
           border-radius: 17px;
         }
 
@@ -2515,6 +2677,7 @@
             hidden
           >
             <img src="assets/images-Photoroom.png" alt="" />
+            <span class="return-button-fallback" hidden>← Geri dön</span>
           </button>
           <label class="upload-label" for="photos">+ foto ekle</label>
           <input id="photos" type="file" accept="image/*" multiple />
@@ -2542,6 +2705,22 @@
               ></canvas>
               <p id="drawingNotice" class="drawing-notice" role="status" aria-live="polite" hidden></p>
             </div>
+            <aside class="sticky-notes-panel" aria-label="Gerçek zamanlı yapışkan notlar">
+              <h3 class="sticky-notes-heading">ORTAK NOTLAR</h3>
+              <form id="stickyNoteForm" class="sticky-note-form">
+                <textarea
+                  id="stickyNoteText"
+                  maxlength="180"
+                  rows="3"
+                  placeholder="Buraya tatlı bir not yaz..."
+                  aria-label="Yapışkan not metni"
+                ></textarea>
+                <button id="addStickyNote" type="submit">Not yapıştır ♡</button>
+              </form>
+              <div id="stickyNoteList" class="sticky-note-list" aria-live="polite">
+                <p class="sticky-note-empty">Henüz not yok. İlk notu sen bırak!</p>
+              </div>
+            </aside>
             <aside class="drawing-tools" aria-label="Çizim renkleri ve araçları">
               <span class="drawing-tool-label">RENK</span>
               <div id="colorPalette" class="color-palette" role="group" aria-label="Renk paleti"></div>
@@ -2600,6 +2779,9 @@
       const drawingCanvas = document.querySelector("#drawingCanvas");
       const drawingNotice = document.querySelector("#drawingNotice");
       const drawingSavedStatus = document.querySelector("#drawingSavedStatus");
+      const stickyNoteForm = document.querySelector("#stickyNoteForm");
+      const stickyNoteText = document.querySelector("#stickyNoteText");
+      const stickyNoteList = document.querySelector("#stickyNoteList");
       const colorPalette = document.querySelector("#colorPalette");
       const brushSize = document.querySelector("#brushSize");
       const clearDrawingButton = document.querySelector("#clearDrawing");
@@ -2626,14 +2808,22 @@
         { src: "assets/pblbf6fsyxh5fz1n6hyc.jpg", alt: "Melike ve Eren'den bir yakın plan anı" },
         { src: "assets/ybib2vwuaub7qq9kt3by.jpg", alt: "Melike'den sevimli bir selfie anısı" },
         { src: "assets/952283369_1446866830941211_5217793278047574147_n.jpg", alt: "Birlikte paylaşılan yeni bir anı" },
+        { src: "assets/958086554_1834239657782819_7232756647030570260_n.jpg", alt: "Yeni paylaşılan bir anı" },
+        { src: "assets/957929050_1986439642597641_2370074842507516456_n.jpg", alt: "Yeni paylaşılan bir anı" },
+        { src: "assets/958277526_1154504454225291_7508542914265957137_n.jpg", alt: "Yeni paylaşılan bir anı" },
+        { src: "assets/958278291_2668259673683369_4797809412844811158_n.jpg", alt: "Yeni paylaşılan bir anı" },
+        { src: "assets/957927273_28945483111796454_3241716071891401834_n.jpg", alt: "Yeni paylaşılan bir anı" },
+        { src: "assets/952373788_1044788942002190_4888794529378111756_n.jpg", alt: "Yeni paylaşılan bir anı" },
+        { src: "assets/956967728_1630786368803262_5359069824686108831_n.jpg", alt: "Yeni paylaşılan bir anı" },
+        { src: "assets/958774395_1066823986498021_2595523475473952948_n.jpg", alt: "Yeni paylaşılan bir anı" },
       ];
-      const heartColors = ["#ff84bf", "#7adced", "#6ebdf5", "#a792f5", "#67d8c6", "#ff9fc6", "#72c9ed", "#f394d0"];
-      const heartEmojis = ["🩷", "🩵", "💙", "💜", "🩵", "🩷", "💖", "🩵"];
+      const heartColors = ["#ff84bf", "#7adced", "#6ebdf5", "#a792f5", "#67d8c6", "#ff9fc6", "#72c9ed", "#f394d0", "#ff84bf", "#7adced", "#6ebdf5", "#a792f5", "#67d8c6", "#ff9fc6", "#72c9ed", "#f394d0"];
+      const heartEmojis = ["🩷", "🩵", "💙", "💜", "🩵", "🩷", "💖", "🩵", "🩷", "🩵", "💙", "💜", "🩵", "🩷", "💖", "🩵"];
       const balloonAssets = [
-        { color: "blue", label: "Mavi", src: "assets/balloon-blue.png", width: 96, height: 152 },
-        { color: "yellow", label: "Sarı", src: "assets/balloon-yellow.png", width: 154, height: 258 },
-        { color: "red", label: "Kırmızı", src: "assets/balloon-red.png", width: 172, height: 295 },
-        { color: "pink", label: "Pembe", src: "assets/balloon-pink.png", width: 184, height: 312 },
+        { color: "blue", label: "Mavi", src: "assets/ballon.png", fallbackSrc: "assets/balloon-blue.png", width: 96, height: 152 },
+        { color: "yellow", label: "Sarı", src: "assets/sarıbalon-Photoroom (1).png", fallbackSrc: "assets/balloon-yellow.png", width: 154, height: 258 },
+        { color: "red", label: "Kırmızı", src: "assets/balonkirmizi-Photoroom.png", fallbackSrc: "assets/balloon-red.png", width: 172, height: 258 },
+        { color: "pink", label: "Pembe", src: "assets/balonaaa-Photoroom.png", fallbackSrc: "assets/balloon-pink.png", width: 184, height: 312 },
       ];
       const balloonPalettes = [
         ["#3774d4", "#5593f3", "#9ac2ff", "#ffffff"],
@@ -2678,6 +2868,9 @@
       let drawingStrokesRef = null;
       let drawingSubscription = null;
       let drawingSubscriptionPromise = null;
+      let stickyNotesRef = null;
+      let stickyNotesSubscription = null;
+      let stickyNotesPromise = null;
       let firebaseInitializationPromise = null;
       let drawingDataLoaded = false;
       let drawingSyncError = false;
@@ -2713,9 +2906,18 @@
         button.setAttribute("aria-label", `${balloon.label} piksel balonunu patlat`);
 
         const image = document.createElement("img");
-        image.src = balloon.src;
+        image.addEventListener("error", () => {
+          if (image.dataset.fallbackTried !== "true" && balloon.fallbackSrc) {
+            image.dataset.fallbackTried = "true";
+            image.src = balloon.fallbackSrc;
+            return;
+          }
+          image.hidden = true;
+          console.error(`Balon görseli yüklenemedi: ${balloon.src}`);
+        });
         image.alt = "";
         image.draggable = false;
+        image.src = balloon.src;
         button.appendChild(image);
         button.addEventListener("click", () => popBalloon(button, index));
         balloonLayer.appendChild(button);
@@ -2724,6 +2926,25 @@
 
       positionBalloons();
       window.addEventListener("resize", positionBalloons, { passive: true });
+
+      const returnButtonImage = returnButton.querySelector("img");
+      const returnButtonFallback = returnButton.querySelector(".return-button-fallback");
+      const returnButtonImageFallbacks = [
+        "assets/Images-Photoroom.png",
+        "assets/button-Photoroom.png",
+      ];
+      let returnButtonImageFallbackIndex = 0;
+      returnButtonImage.addEventListener("error", () => {
+        const fallbackSource = returnButtonImageFallbacks[returnButtonImageFallbackIndex];
+        if (fallbackSource) {
+          returnButtonImageFallbackIndex += 1;
+          returnButtonImage.src = fallbackSource;
+          return;
+        }
+        returnButtonImage.hidden = true;
+        returnButtonFallback.hidden = false;
+        console.error("Geri dönüş görseli yüklenemedi.", returnButtonImage.src);
+      });
 
       const paletteButtons = drawingColors.map((color) => {
         const button = document.createElement("button");
@@ -2941,6 +3162,7 @@
         document.body.classList.add("drawing-mode");
         updateDrawingSavedStatus();
         connectToSharedDrawing();
+        connectToStickyNotes();
         window.scrollTo({ top: 0, behavior: "auto" });
         window.requestAnimationFrame(() => {
           resizeDrawingCanvas();
@@ -2986,6 +3208,127 @@
 
         return firebaseInitializationPromise;
       }
+
+      function connectToStickyNotes() {
+        if (stickyNotesSubscription || stickyNotesPromise) {
+          return;
+        }
+
+        stickyNotesPromise = initializeDrawingFirebase()
+          .then(({ databaseApi, database }) => {
+            stickyNotesRef = databaseApi.ref(database, "yapiskan-notlar");
+            stickyNotesSubscription = databaseApi.onValue(
+              stickyNotesRef,
+              (snapshot) => {
+                const notes = [];
+                snapshot.forEach((childSnapshot) => {
+                  const note = childSnapshot.val();
+                  if (
+                    note
+                    && typeof note.text === "string"
+                    && note.text.trim()
+                    && Number.isFinite(note.createdAt)
+                  ) {
+                    notes.push({ key: childSnapshot.key, ...note });
+                  }
+                });
+                notes.sort((a, b) => b.createdAt - a.createdAt);
+                renderStickyNotes(databaseApi, notes);
+              },
+              (error) => {
+                stickyNotesSubscription = null;
+                console.error("Yapışkan notlar okunamadı.", error);
+                stickyNoteList.replaceChildren();
+                const empty = document.createElement("p");
+                empty.className = "sticky-note-empty";
+                empty.textContent = "Notlara bağlanılamadı. İnternet bağlantını kontrol et.";
+                stickyNoteList.appendChild(empty);
+              },
+            );
+          })
+          .catch((error) => {
+            console.error("Yapışkan notlar başlatılamadı.", error);
+          })
+          .finally(() => {
+            stickyNotesPromise = null;
+          });
+      }
+
+      function renderStickyNotes(databaseApi, notes) {
+        stickyNoteList.replaceChildren();
+        if (!notes.length) {
+          const empty = document.createElement("p");
+          empty.className = "sticky-note-empty";
+          empty.textContent = "Henüz not yok. İlk notu sen bırak!";
+          stickyNoteList.appendChild(empty);
+          return;
+        }
+
+        notes.forEach((note) => {
+          const card = document.createElement("article");
+          card.className = "sticky-note";
+
+          const message = document.createElement("p");
+          message.className = "sticky-note-message";
+          message.textContent = note.text;
+
+          const time = document.createElement("time");
+          time.className = "sticky-note-time";
+          time.dateTime = new Date(note.createdAt).toISOString();
+          time.textContent = new Intl.DateTimeFormat("tr-TR", {
+            day: "2-digit",
+            month: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+          }).format(new Date(note.createdAt));
+
+          const remove = document.createElement("button");
+          remove.className = "delete-sticky-note";
+          remove.type = "button";
+          remove.textContent = "×";
+          remove.setAttribute("aria-label", "Bu notu sil");
+          remove.addEventListener("click", async () => {
+            try {
+              const noteRef = databaseApi.child(stickyNotesRef, note.key);
+              await databaseApi.remove(noteRef);
+            } catch (error) {
+              console.error("Yapışkan not silinemedi.", error);
+              showDrawingNotice("Not silinemedi. Firebase kurallarını kontrol et.");
+            }
+          });
+
+          card.append(message, time, remove);
+          stickyNoteList.appendChild(card);
+        });
+      }
+
+      stickyNoteForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const text = stickyNoteText.value.trim();
+        if (!text) {
+          stickyNoteText.focus();
+          return;
+        }
+
+        const submitButton = stickyNoteForm.querySelector("button");
+        submitButton.disabled = true;
+        try {
+          const { databaseApi, database } = await initializeDrawingFirebase();
+          const notesRef = databaseApi.ref(database, "yapiskan-notlar");
+          const noteRef = databaseApi.push(notesRef);
+          await databaseApi.set(noteRef, {
+            text: text.slice(0, 180),
+            createdAt: Date.now(),
+          });
+          stickyNoteText.value = "";
+          stickyNoteText.focus();
+        } catch (error) {
+          console.error("Yapışkan not kaydedilemedi.", error);
+          showDrawingNotice("Not kaydedilemedi. İnternet bağlantını ve Firebase kurallarını kontrol et.");
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
 
       function connectToSharedDrawing() {
         if (drawingSubscription || drawingSubscriptionPromise) {
