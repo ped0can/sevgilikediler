@@ -2553,6 +2553,30 @@
         text-align: center;
       }
 
+      .mood-person-switch {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .mood-person-button {
+        min-height: 34px;
+        padding: 6px 13px;
+        border: 1px solid rgba(255, 255, 255, 0.95);
+        border-radius: 999px;
+        background: linear-gradient(180deg, #fff, #dff7f4);
+        color: #4d7e88;
+        font-size: 11px;
+        font-weight: 900;
+      }
+
+      .mood-person-button[aria-pressed="true"] {
+        background: linear-gradient(180deg, #fff, #ffcfe3);
+        box-shadow: 0 0 0 2px #ef87b5 inset;
+        color: #9e4c75;
+      }
+
       .arcade-link {
         display: inline-flex;
         align-items: center;
@@ -2779,6 +2803,10 @@
           </button>
         </div>
         <div id="moodPanel" class="mood-panel" role="group" aria-label="Günün ruh hali" hidden>
+          <div class="mood-person-switch" aria-label="Ruh halini seçen kişi">
+            <button class="mood-person-button" type="button" data-person="eren" aria-pressed="true">Eren</button>
+            <button class="mood-person-button" type="button" data-person="melike" aria-pressed="false">Melike</button>
+          </div>
           <button class="mood-button" type="button" data-mood="mutlu" aria-pressed="false"><span>😊</span>Mutlu</button>
           <button class="mood-button" type="button" data-mood="ozledim" aria-pressed="false"><span>🥺</span>Özledim</button>
           <button class="mood-button" type="button" data-mood="uykulu" aria-pressed="false"><span>😴</span>Uykulu</button>
@@ -3110,25 +3138,59 @@
           const { databaseApi, database } = await initializeDrawingFirebase();
 
           const moodRef = databaseApi.ref(database, "gunun-ruh-hali");
-          databaseApi.onValue(moodRef, (snapshot) => {
-            const mood = snapshot.val();
-            const moodId = mood && mood.mood;
-            document.querySelectorAll(".mood-button").forEach((button) => {
-              button.setAttribute("aria-pressed", String(button.dataset.mood === moodId));
+          let selectedPerson = localStorage.getItem("melike-eren-mood-person");
+          if (selectedPerson !== "eren" && selectedPerson !== "melike") {
+            selectedPerson = "eren";
+          }
+
+          const personLabels = { eren: "Eren", melike: "Melike" };
+          const personButtons = document.querySelectorAll(".mood-person-button");
+
+          function updateSelectedPerson() {
+            personButtons.forEach((button) => {
+              button.setAttribute("aria-pressed", String(button.dataset.person === selectedPerson));
             });
-            if (moodIcons[moodId]) {
-              moodWidgetLabel.textContent = `${moodIcons[moodId]} ${moodLabels[moodId]}`;
-              moodStatus.textContent = `Şu an: ${moodLabels[moodId]} ${moodIcons[moodId]}`;
-            } else {
-              moodWidgetLabel.textContent = "♡ Seç";
-              moodStatus.textContent = "Ruh halini seç, karşı cihazda da görünsün.";
-            }
+            localStorage.setItem("melike-eren-mood-person", selectedPerson);
+          }
+
+          databaseApi.onValue(moodRef, (snapshot) => {
+            const moods = snapshot.val() || {};
+            const erenMood = moods.eren && moods.eren.mood;
+            const melikeMood = moods.melike && moods.melike.mood;
+            const selectedMood = moods[selectedPerson] && moods[selectedPerson].mood;
+
+            document.querySelectorAll(".mood-button").forEach((button) => {
+              button.setAttribute("aria-pressed", String(button.dataset.mood === selectedMood));
+            });
+
+            moodWidgetLabel.textContent = [
+              moodIcons[erenMood] ? `E ${moodIcons[erenMood]}` : "E ♡",
+              moodIcons[melikeMood] ? `M ${moodIcons[melikeMood]}` : "M ♡",
+            ].join(" · ");
+
+            const erenText = moodIcons[erenMood]
+              ? `Eren: ${moodLabels[erenMood]} ${moodIcons[erenMood]}`
+              : "Eren: Ruh hali henüz seçilmedi";
+            const melikeText = moodIcons[melikeMood]
+              ? `Melike: ${moodLabels[melikeMood]} ${moodIcons[melikeMood]}`
+              : "Melike: Ruh hali henüz seçilmedi";
+            moodStatus.textContent = `${erenText} · ${melikeText}`;
+            updateSelectedPerson();
+          });
+
+          personButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+              selectedPerson = button.dataset.person;
+              updateSelectedPerson();
+              moodStatus.textContent = `${personLabels[selectedPerson]} için ruh hali seçiliyor.`;
+            });
           });
 
           document.querySelectorAll(".mood-button").forEach((button) => {
             button.addEventListener("click", async () => {
               try {
-                await databaseApi.set(moodRef, {
+                const personRef = databaseApi.ref(database, `gunun-ruh-hali/${selectedPerson}`);
+                await databaseApi.set(personRef, {
                   mood: button.dataset.mood,
                   updatedAt: Date.now(),
                 });
