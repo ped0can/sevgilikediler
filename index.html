@@ -2316,221 +2316,6 @@
         text-align: center;
       }
 
-      .game-launchers {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 9px;
-        width: 100%;
-        margin: 18px 0;
-      }
-
-      .game-launcher {
-        min-height: 68px;
-        display: grid;
-        place-items: center;
-        gap: 3px;
-        padding: 8px 5px;
-        border: 1px solid rgba(255, 255, 255, 0.96);
-        border-radius: 16px;
-        background: linear-gradient(145deg, rgba(255,255,255,.94), rgba(210,246,249,.82));
-        color: #477b8a;
-        box-shadow: inset 0 2px 0 #fff, 0 6px 14px rgba(49,126,148,.12);
-        font-size: 10px;
-        font-weight: 900;
-        line-height: 1.25;
-      }
-
-      .game-launcher span {
-        font-size: 21px;
-        line-height: 1;
-      }
-
-      .mood-bar {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 7px;
-        width: 100%;
-        margin: 12px 0 17px;
-      }
-
-      .mood-button {
-        min-height: 58px;
-        padding: 7px 3px;
-        border: 1px solid rgba(255,255,255,.96);
-        border-radius: 15px;
-        background: rgba(255,255,255,.78);
-        color: #6b7f83;
-        font-size: 9px;
-        box-shadow: inset 0 2px 0 #fff, 0 5px 12px rgba(49,126,148,.1);
-      }
-
-      .mood-button span {
-        display: block;
-        margin-bottom: 3px;
-        font-size: 21px;
-      }
-
-      .mood-button.selected {
-        background: linear-gradient(145deg,#fff,#ffd9e9);
-        color: #a44d78;
-        box-shadow: 0 0 0 2px #ef91b9, 0 6px 14px rgba(49,126,148,.14);
-      }
-
-      .mood-status {
-        margin: -7px 0 12px;
-        color: #71939b;
-        font-size: 10px;
-      }
-
-      .game-screen {
-        position: fixed;
-        z-index: 30;
-        inset: 0;
-        display: grid;
-        place-items: center;
-        padding: 16px;
-        background: radial-gradient(circle at 50% 20%, rgba(255,255,255,.7), transparent 28%), linear-gradient(180deg,#8edcf5,#dffafe 58%,#69ced5);
-      }
-
-      .game-screen[hidden] { display: none; }
-
-      .game-shell {
-        width: min(960px, 100%);
-        max-height: calc(100vh - 32px);
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 210px;
-        gap: 12px;
-        padding: 14px;
-        overflow: auto;
-        border: 1px solid #fff;
-        border-radius: 24px;
-        background: rgba(248,255,255,.88);
-        box-shadow: inset 0 2px 0 #fff, 0 22px 60px rgba(31,101,125,.25);
-      }
-
-      .game-main {
-        min-width: 0;
-      }
-
-      .game-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 10px;
-      }
-
-      .game-header h2 {
-        margin: 0;
-        color: #315d70;
-        font-size: clamp(18px,3vw,26px);
-      }
-
-      .game-header p {
-        margin: 3px 0 0;
-        color: #73949e;
-        font-size: 11px;
-      }
-
-      .game-back {
-        flex: 0 0 auto;
-        min-height: 40px;
-        padding: 8px 11px;
-        font-size: 11px;
-      }
-
-      .game-board {
-        position: relative;
-        width: 100%;
-        height: min(68vh, 620px);
-        min-height: 360px;
-        overflow: hidden;
-        border: 2px solid #fff;
-        border-radius: 18px;
-        background: #10142e;
-        box-shadow: 0 8px 24px rgba(34,92,116,.16);
-      }
-
-      #snakeCanvas,
-      #catchCanvas {
-        display: block;
-        width: 100%;
-        height: 100%;
-        touch-action: none;
-      }
-
-      .game-side {
-        min-width: 0;
-      }
-
-      .game-panel {
-        padding: 12px;
-        border: 1px solid #fff;
-        border-radius: 17px;
-        background: linear-gradient(180deg,#fff,#def8fb);
-        box-shadow: inset 0 2px 0 #fff, 0 7px 16px rgba(49,126,148,.1);
-      }
-
-      .game-panel h3 {
-        margin: 0 0 8px;
-        color: #4b7e8d;
-        font-size: 12px;
-      }
-
-      .game-input {
-        width: 100%;
-        margin-bottom: 8px;
-        padding: 9px 10px;
-        border: 1px solid #c9edf1;
-        border-radius: 11px;
-        background: #fff;
-        color: #3f6673;
-        font-weight: 800;
-        text-transform: none;
-      }
-
-      .snake-scoreboard {
-        max-height: 230px;
-        margin: 8px 0 0;
-        padding: 0;
-        overflow: auto;
-        list-style: none;
-      }
-
-      .snake-scoreboard li {
-        display: flex;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 7px 2px;
-        border-bottom: 1px dashed #c6e5e7;
-        color: #5d7d86;
-        font-size: 11px;
-      }
-
-      .snake-scoreboard strong { color: #df6f9f; }
-
-      .catch-hud {
-        position: absolute;
-        z-index: 2;
-        top: 10px;
-        right: 12px;
-        left: 12px;
-        display: flex;
-        justify-content: space-between;
-        pointer-events: none;
-      }
-
-      .catch-hud span {
-        padding: 7px 9px;
-        border: 1px solid rgba(255,255,255,.7);
-        border-radius: 12px;
-        background: rgba(18,24,62,.72);
-        color: #fff;
-        font-size: 12px;
-        font-weight: 900;
-        text-shadow: 0 2px 3px #000;
-      }
-
       .sticky-notes-panel {
         min-width: 0;
         min-height: 300px;
@@ -2722,6 +2507,81 @@
         opacity: 0.72;
       }
 
+      .mood-panel[hidden] {
+        display: none;
+      }
+
+      .mood-panel {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin: 0 0 18px;
+        padding: 11px;
+        border: 1px solid rgba(255, 255, 255, 0.92);
+        border-radius: 18px;
+        background: linear-gradient(145deg, rgba(255,255,255,.82), rgba(210,246,248,.68));
+        box-shadow: inset 0 2px 0 #fff, 0 8px 18px rgba(49,126,148,.11);
+      }
+
+      .mood-button {
+        min-height: 58px;
+        padding: 7px 4px;
+        border-radius: 13px;
+        background: linear-gradient(180deg, #fff, #e6f8f8);
+        color: #477a86;
+        font-size: 11px;
+        line-height: 1.25;
+      }
+
+      .mood-button[aria-pressed="true"] {
+        background: linear-gradient(180deg, #fff, #ffd9e9);
+        box-shadow: 0 0 0 2px #ef87b5, 0 6px 14px rgba(168,82,120,.16);
+      }
+
+      .mood-button span {
+        display: block;
+        font-size: 21px;
+        margin-bottom: 3px;
+      }
+
+      .mood-status {
+        grid-column: 1 / -1;
+        margin: 0;
+        color: #668994;
+        font-size: 10px;
+        text-align: center;
+      }
+
+      .arcade-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 42px;
+        margin: 0 auto 18px;
+        padding: 8px 14px;
+        border: 1px solid rgba(255,255,255,.95);
+        border-radius: 999px;
+        background: linear-gradient(180deg, #fff, #bff4ea);
+        color: #397c75;
+        box-shadow: 0 7px 16px rgba(49,126,148,.13);
+        font-size: 12px;
+        font-weight: 900;
+        text-decoration: none;
+      }
+
+      .arcade-link:hover {
+        transform: translateY(-2px);
+      }
+
+      .arcade-highscore {
+        display: block;
+        margin-top: 2px;
+        color: #9e6581;
+        font-size: 9px;
+      }
+
       .delete-sticky-note {
         position: absolute;
         top: 7px;
@@ -2796,32 +2656,6 @@
           gap: 7px;
           padding: 9px 4px;
           border-radius: 16px;
-        }
-
-        .game-launchers {
-          gap: 5px;
-        }
-
-        .game-launcher {
-          min-height: 62px;
-          border-radius: 13px;
-          font-size: 9px;
-        }
-
-        .game-shell,
-        .game-shell[style] {
-          grid-template-columns: 1fr !important;
-          max-height: calc(100vh - 24px);
-          padding: 10px;
-        }
-
-        .game-side {
-          order: 2;
-        }
-
-        .game-board {
-          height: 58vh;
-          min-height: 300px;
         }
 
         .color-palette {
@@ -2933,19 +2767,28 @@
             <span class="widget-label">SU SESİ</span>
             <span id="ambienceLabel" class="ambience-reading"><span aria-hidden="true">♫</span> Kapalı</span>
           </button>
+          <button
+            id="moodToggle"
+            class="aero-widget"
+            type="button"
+            aria-label="Günün ruh halini seç"
+            aria-expanded="false"
+          >
+            <span class="widget-label">RUH HALİ</span>
+            <span id="moodWidgetLabel" class="ambience-reading"><span aria-hidden="true">♡</span> Seç</span>
+          </button>
         </div>
-        <div id="moodBar" class="mood-bar" aria-label="Günün ruh hali">
-          <button class="mood-button" type="button" data-mood="mutlu"><span>☀️</span>Mutlu</button>
-          <button class="mood-button" type="button" data-mood="ozledim"><span>🩷</span>Özledim</button>
-          <button class="mood-button" type="button" data-mood="uykulu"><span>🌙</span>Uykulu</button>
-          <button class="mood-button" type="button" data-mood="ac"><span>🍓</span>Aç</button>
+        <div id="moodPanel" class="mood-panel" role="group" aria-label="Günün ruh hali" hidden>
+          <button class="mood-button" type="button" data-mood="mutlu" aria-pressed="false"><span>😊</span>Mutlu</button>
+          <button class="mood-button" type="button" data-mood="ozledim" aria-pressed="false"><span>🥺</span>Özledim</button>
+          <button class="mood-button" type="button" data-mood="uykulu" aria-pressed="false"><span>😴</span>Uykulu</button>
+          <button class="mood-button" type="button" data-mood="ac" aria-pressed="false"><span>🍓</span>Aç</button>
+          <p id="moodStatus" class="mood-status">Ruh halini seç, karşı cihazda da görünsün.</p>
         </div>
-        <p id="moodStatus" class="mood-status">Ruh halini seç, ikimizde de güncellensin ♡</p>
-        <div class="game-launchers" aria-label="Mini oyunlar">
-          <button id="openSnakeGame" class="game-launcher" type="button"><span>🐱</span><small id="snakeMainScore">Minik Yılan</small></button>
-          <button id="openCatchGame" class="game-launcher" type="button"><span>🐟</span>Balık Yakala</button>
-          <button id="openMood" class="game-launcher" type="button"><span>💭</span>Ruh Halim</button>
-        </div>
+        <a class="arcade-link" href="arcade.html">
+          <span>🎮 Piksel Oyun Köşesi</span>
+          <span id="arcadeHighScore" class="arcade-highscore">En yüksek skor yükleniyor...</span>
+        </a>
         <div id="completionActions" class="completion-actions" hidden>
           <button
             id="resetMemories"
@@ -3078,49 +2921,6 @@
           </p>
         </div>
     </section>
-    <section id="snakeGameScreen" class="game-screen" hidden aria-labelledby="snakeGameTitle">
-      <div class="game-shell">
-        <div class="game-main">
-          <header class="game-header">
-            <div><h2 id="snakeGameTitle">Piksel Kedili Yılan</h2><p id="snakeStatus">Önce kullanıcı adını yaz</p></div>
-            <button id="closeSnakeGame" class="game-back" type="button">← Siteye dön</button>
-          </header>
-          <div class="game-board">
-            <canvas id="snakeCanvas" tabindex="0" aria-label="Kedi yılan oyunu"></canvas>
-          </div>
-        </div>
-        <aside class="game-side">
-          <div class="game-panel">
-            <h3>OYUNCU</h3>
-            <input id="snakePlayerName" class="game-input" maxlength="18" placeholder="Kullanıcı adın" autocomplete="nickname" />
-            <button id="startSnakeGame" class="game-launcher" type="button" style="width:100%;min-height:42px"><span>🐾</span>Oyunu Başlat</button>
-            <h3 style="margin-top:12px">EN YÜKSEK SKORLAR</h3>
-            <ul id="snakeLeaderboard" class="snake-scoreboard"><li>Skorlar yükleniyor...</li></ul>
-          </div>
-        </aside>
-      </div>
-    </section>
-    <section id="catchGameScreen" class="game-screen" hidden aria-labelledby="catchGameTitle">
-      <div class="game-shell" style="grid-template-columns:minmax(0,1fr) 170px">
-        <div class="game-main">
-          <header class="game-header">
-            <div><h2 id="catchGameTitle">Gökyüzü Balık Toplama</h2><p>Balıkları ve kalplerı yakala, bombalardan kaç!</p></div>
-            <button id="closeCatchGame" class="game-back" type="button">← Siteye dön</button>
-          </header>
-          <div class="game-board">
-            <canvas id="catchCanvas" tabindex="0" aria-label="Kedi balık yakalama oyunu"></canvas>
-            <div class="catch-hud"><span id="catchScore">Skor 0</span><span id="catchLives">♥ ♥ ♥</span></div>
-          </div>
-        </div>
-        <aside class="game-side">
-          <div class="game-panel">
-            <h3>PUANLAR</h3>
-            <p style="font-size:11px;line-height:1.7;color:#66848e">🐟 +1 puan<br>💗 +2 puan / can<br>🌟 +5 puan<br>💣 -1 can</p>
-            <button id="startCatchGame" class="game-launcher" type="button" style="width:100%;min-height:42px"><span>🐱</span>Başlat</button>
-          </div>
-        </aside>
-      </div>
-    </section>
     <div
         id="balloonLayer"
         class="balloon-layer"
@@ -3165,8 +2965,6 @@
       const stickyPhotoPreview = document.querySelector("#stickyPhotoPreview");
       const stickyPhotoPreviewImage = document.querySelector("#stickyPhotoPreviewImage");
       const removeStickyPhoto = document.querySelector("#removeStickyPhoto");
-      const snakeGameScreen = document.querySelector("#snakeGameScreen");
-      const catchGameScreen = document.querySelector("#catchGameScreen");
       const colorPalette = document.querySelector("#colorPalette");
       const brushSize = document.querySelector("#brushSize");
       const clearDrawingButton = document.querySelector("#clearDrawing");
@@ -3177,6 +2975,11 @@
       const ambienceToggle = document.querySelector("#ambienceToggle");
       const ambienceLabel = document.querySelector("#ambienceLabel");
       const easterEggButton = document.querySelector("#easterEggButton");
+      const moodToggle = document.querySelector("#moodToggle");
+      const moodPanel = document.querySelector("#moodPanel");
+      const moodWidgetLabel = document.querySelector("#moodWidgetLabel");
+      const moodStatus = document.querySelector("#moodStatus");
+      const arcadeHighScore = document.querySelector("#arcadeHighScore");
       const memoryProgress = document.querySelector("#memoryProgress");
       const progressCount = document.querySelector("#progressCount");
       const progressTrack = document.querySelector("#progressTrack");
@@ -3257,22 +3060,6 @@
       let stickyNotesSubscription = null;
       let stickyNotesPromise = null;
       let pendingStickyPhoto = null;
-      let snakeAnimation = null;
-      let catchAnimation = null;
-      let snakeRunning = false;
-      let snakePlayer = "";
-      let snakeScore = 0;
-      let snakeDirection = { x: 1, y: 0 };
-      let snakeNextDirection = { x: 1, y: 0 };
-      let snakeBody = [];
-      let snakeFood = null;
-      let catchRunning = false;
-      let catchScore = 0;
-      let catchLives = 3;
-      let catchObjects = [];
-      let catchCatX = 0;
-      let catExpressionUntil = 0;
-      let catExpressionSource = "normal";
       let firebaseInitializationPromise = null;
       let drawingDataLoaded = false;
       let drawingSyncError = false;
@@ -3299,6 +3086,81 @@
       popSound.volume = 0.7;
       updateClock();
       window.setInterval(updateClock, 30000);
+
+      const moodIcons = {
+        mutlu: "😊",
+        ozledim: "🥺",
+        uykulu: "😴",
+        ac: "🍓",
+      };
+      const moodLabels = {
+        mutlu: "Mutlu",
+        ozledim: "Özledim",
+        uykulu: "Uykulu",
+        ac: "Aç",
+      };
+
+      moodToggle.addEventListener("click", () => {
+        moodPanel.hidden = !moodPanel.hidden;
+        moodToggle.setAttribute("aria-expanded", String(!moodPanel.hidden));
+      });
+
+      async function connectMoodAndScores() {
+        try {
+          const { databaseApi, database } = await initializeDrawingFirebase();
+
+          const moodRef = databaseApi.ref(database, "gunun-ruh-hali");
+          databaseApi.onValue(moodRef, (snapshot) => {
+            const mood = snapshot.val();
+            const moodId = mood && mood.mood;
+            document.querySelectorAll(".mood-button").forEach((button) => {
+              button.setAttribute("aria-pressed", String(button.dataset.mood === moodId));
+            });
+            if (moodIcons[moodId]) {
+              moodWidgetLabel.textContent = `${moodIcons[moodId]} ${moodLabels[moodId]}`;
+              moodStatus.textContent = `Şu an: ${moodLabels[moodId]} ${moodIcons[moodId]}`;
+            } else {
+              moodWidgetLabel.textContent = "♡ Seç";
+              moodStatus.textContent = "Ruh halini seç, karşı cihazda da görünsün.";
+            }
+          });
+
+          document.querySelectorAll(".mood-button").forEach((button) => {
+            button.addEventListener("click", async () => {
+              try {
+                await databaseApi.set(moodRef, {
+                  mood: button.dataset.mood,
+                  updatedAt: Date.now(),
+                });
+              } catch (error) {
+                console.error("Ruh hali kaydedilemedi.", error);
+                moodStatus.textContent = "Ruh hali kaydedilemedi.";
+              }
+            });
+          });
+
+          const scoresRef = databaseApi.ref(database, "oyun-skorlari");
+          databaseApi.onValue(scoresRef, (snapshot) => {
+            const rows = [];
+            snapshot.forEach((child) => {
+              const row = child.val();
+              if (row && row.game === "snake" && typeof row.name === "string" && Number.isFinite(row.score)) {
+                rows.push(row);
+              }
+            });
+            rows.sort((a, b) => b.score - a.score);
+            if (rows.length) {
+              arcadeHighScore.textContent = `En Yüksek Skor: ${rows[0].score} (${rows[0].name})`;
+            } else {
+              arcadeHighScore.textContent = "Henüz yüksek skor yok";
+            }
+          });
+        } catch (error) {
+          console.error("Ruh hali veya oyun skorları bağlanamadı.", error);
+        }
+      }
+
+      connectMoodAndScores();
 
       const balloonButtons = balloonAssets.map((balloon, index) => {
         const button = document.createElement("button");
@@ -3498,20 +3360,6 @@
         playPopSound();
       });
 
-      document.querySelector("#openSnakeGame").addEventListener("click", openSnakeGame);
-      document.querySelector("#closeSnakeGame").addEventListener("click", closeSnakeGame);
-      document.querySelector("#openCatchGame").addEventListener("click", openCatchGame);
-      document.querySelector("#closeCatchGame").addEventListener("click", closeCatchGame);
-      document.querySelector("#openMood").addEventListener("click", () => {
-        document.querySelector("#moodBar").scrollIntoView({ behavior: "smooth", block: "center" });
-      });
-      document.querySelector("#startSnakeGame").addEventListener("click", startSnakeGame);
-      document.querySelector("#startCatchGame").addEventListener("click", startCatchGame);
-
-      document.querySelectorAll(".mood-button").forEach((button) => {
-        button.addEventListener("click", () => saveMood(button.dataset.mood));
-      });
-
       closeMemoryDialogButton.addEventListener("click", () => memoryDialog.close());
       memoryDialog.addEventListener("click", (event) => {
         if (event.target === memoryDialog) {
@@ -3570,389 +3418,6 @@
           minute: "2-digit",
         }).format(new Date());
       }
-
-      function openSnakeGame() {
-        snakeGameScreen.hidden = false;
-        balloonLayer.hidden = true;
-        mainPage.hidden = true;
-        window.requestAnimationFrame(() => resizeGameCanvas(document.querySelector("#snakeCanvas")));
-        loadSnakeLeaderboard();
-      }
-
-      function closeSnakeGame() {
-        snakeRunning = false;
-        window.clearInterval(snakeAnimation);
-        snakeGameScreen.hidden = true;
-        mainPage.hidden = false;
-        balloonLayer.hidden = false;
-      }
-
-      function resizeGameCanvas(canvas) {
-        const rect = canvas.getBoundingClientRect();
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.max(1, Math.round(rect.width * ratio));
-        canvas.height = Math.max(1, Math.round(rect.height * ratio));
-        canvas.dataset.ratio = String(ratio);
-      }
-
-      function startSnakeGame() {
-        const nameInput = document.querySelector("#snakePlayerName");
-        snakePlayer = nameInput.value.trim();
-        if (!snakePlayer) {
-          document.querySelector("#snakeStatus").textContent = "Oyuna başlamadan kullanıcı adını yazmalısın ♡";
-          nameInput.focus();
-          return;
-        }
-        snakePlayer = snakePlayer.slice(0, 18);
-        snakeScore = 0;
-        snakeDirection = { x: 1, y: 0 };
-        snakeNextDirection = { x: 1, y: 0 };
-        snakeBody = [{ x: 5, y: 10 }, { x: 4, y: 10 }, { x: 3, y: 10 }];
-        snakeFood = { x: 12, y: 10 };
-        snakeRunning = true;
-        document.querySelector("#snakeStatus").textContent = `${snakePlayer} oynuyor • Skor: 0`;
-        window.clearInterval(snakeAnimation);
-        snakeAnimation = window.setInterval(snakeTick, 130);
-        document.querySelector("#snakeCanvas").focus();
-        drawSnake();
-      }
-
-      function snakeTick() {
-        if (!snakeRunning) return;
-        snakeDirection = snakeNextDirection;
-        const head = snakeBody[0];
-        const next = { x: head.x + snakeDirection.x, y: head.y + snakeDirection.y };
-        if (next.x < 0 || next.y < 0 || next.x >= 20 || next.y >= 20 || snakeBody.some((p) => p.x === next.x && p.y === next.y)) {
-          endSnakeGame();
-          return;
-        }
-        snakeBody.unshift(next);
-        if (next.x === snakeFood.x && next.y === snakeFood.y) {
-          snakeScore += 1;
-          document.querySelector("#snakeStatus").textContent = `${snakePlayer} oynuyor • Skor: ${snakeScore}`;
-          do {
-            snakeFood = { x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 20) };
-          } while (snakeBody.some((p) => p.x === snakeFood.x && p.y === snakeFood.y));
-        } else {
-          snakeBody.pop();
-        }
-        drawSnake();
-      }
-
-      function drawSnake() {
-        const canvas = document.querySelector("#snakeCanvas");
-        const ctx = canvas.getContext("2d");
-        const w = canvas.width;
-        const h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = "#10142e";
-        ctx.fillRect(0, 0, w, h);
-        const cell = Math.floor(Math.min(w, h) / 20);
-        const offsetX = Math.floor((w - cell * 20) / 2);
-        const offsetY = Math.floor((h - cell * 20) / 2);
-        ctx.fillStyle = "#ff84bf";
-        ctx.fillRect(offsetX + snakeFood.x * cell, offsetY + snakeFood.y * cell, cell, cell);
-        ctx.fillStyle = "#ef91b9";
-        ctx.font = `${Math.max(10, cell - 2)}px serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("♡", offsetX + snakeFood.x * cell + cell / 2, offsetY + snakeFood.y * cell + cell / 2);
-        snakeBody.forEach((part, index) => {
-          ctx.fillStyle = index === 0 ? "#ffd3e7" : "#f28dbc";
-          ctx.fillRect(offsetX + part.x * cell + 1, offsetY + part.y * cell + 1, cell - 2, cell - 2);
-          if (index === 0) {
-            ctx.fillStyle = "#5d5362";
-            ctx.fillRect(offsetX + part.x * cell + cell * .65, offsetY + part.y * cell + cell * .25, 2, 2);
-            ctx.fillRect(offsetX + part.x * cell + cell * .65, offsetY + part.y * cell + cell * .65, 2, 2);
-          }
-        });
-      }
-
-      async function endSnakeGame() {
-        snakeRunning = false;
-        window.clearInterval(snakeAnimation);
-        document.querySelector("#snakeStatus").textContent = `Oyun bitti • ${snakePlayer}: ${snakeScore}`;
-        try {
-          const { databaseApi, database } = await initializeDrawingFirebase();
-          const scoresRef = databaseApi.ref(database, "yilan-skorlari");
-          await databaseApi.set(databaseApi.child(scoresRef, snakePlayer.replace(/[.#$\\[\]/]/g, "_")), {
-            name: snakePlayer,
-            score: snakeScore,
-            updatedAt: Date.now(),
-          });
-          loadSnakeLeaderboard();
-        } catch (error) {
-          console.error("Yılan skoru kaydedilemedi.", error);
-        }
-      }
-
-      async function loadSnakeLeaderboard() {
-        try {
-          const { databaseApi, database } = await initializeDrawingFirebase();
-          const scoresRef = databaseApi.ref(database, "yilan-skorlari");
-          databaseApi.onValue(scoresRef, (snapshot) => {
-            const scores = [];
-            snapshot.forEach((child) => {
-              const value = child.val();
-              if (value && typeof value.name === "string" && Number.isFinite(value.score)) {
-                scores.push(value);
-              }
-            });
-            scores.sort((a, b) => b.score - a.score);
-            if (scores[0]) {
-              document.querySelector("#snakeMainScore").textContent =
-                `En Yüksek: ${scores[0].score} • ${scores[0].name}`;
-            }
-            const list = document.querySelector("#snakeLeaderboard");
-            list.replaceChildren();
-            scores.slice(0, 8).forEach((entry) => {
-              const item = document.createElement("li");
-              const name = document.createElement("span");
-              name.textContent = entry.name;
-              const score = document.createElement("strong");
-              score.textContent = String(entry.score);
-              item.append(name, score);
-              list.appendChild(item);
-            });
-          });
-        } catch (error) {
-          console.error("Yılan skorları yüklenemedi.", error);
-        }
-      }
-
-      window.addEventListener("keydown", (event) => {
-        if (!snakeRunning) return;
-        const key = event.key.toLowerCase();
-        if (key === "arrowup" || key === "w") event.preventDefault(), snakeNextDirection = snakeDirection.y === 1 ? snakeDirection : { x: 0, y: -1 };
-        if (key === "arrowdown" || key === "s") event.preventDefault(), snakeNextDirection = snakeDirection.y === -1 ? snakeDirection : { x: 0, y: 1 };
-        if (key === "arrowleft" || key === "a") event.preventDefault(), snakeNextDirection = snakeDirection.x === 1 ? snakeDirection : { x: -1, y: 0 };
-        if (key === "arrowright" || key === "d") event.preventDefault(), snakeNextDirection = snakeDirection.x === -1 ? snakeDirection : { x: 1, y: 0 };
-      });
-
-      function openCatchGame() {
-        catchGameScreen.hidden = false;
-        mainPage.hidden = true;
-        balloonLayer.hidden = true;
-        window.requestAnimationFrame(() => {
-          resizeGameCanvas(document.querySelector("#catchCanvas"));
-          drawCatchScene();
-        });
-      }
-
-      function closeCatchGame() {
-        catchRunning = false;
-        window.cancelAnimationFrame(catchAnimation);
-        catchGameScreen.hidden = true;
-        mainPage.hidden = false;
-        balloonLayer.hidden = false;
-      }
-
-      function updateCatchLives() {
-        const lives = document.querySelector("#catchLives");
-        lives.replaceChildren();
-        for (let i = 0; i < catchLives; i += 1) {
-          const image = document.createElement("img");
-          image.src = "assets/can-panel.png";
-          image.alt = "";
-          image.style.cssText = "width:20px;height:20px;object-fit:contain;margin-left:2px;vertical-align:middle;";
-          lives.appendChild(image);
-        }
-      }
-
-      function startCatchGame() {
-        catchRunning = true;
-        catchScore = 0;
-        catchLives = 3;
-        catchObjects = [];
-        catchCatX = 0.5;
-        catExpressionUntil = 0;
-        catExpressionSource = "normal";
-        document.querySelector("#catchScore").textContent = "Skor 0";
-        updateCatchLives();
-        document.querySelector("#catchCanvas").focus();
-        window.cancelAnimationFrame(catchAnimation);
-        catchLoop(performance.now());
-      }
-
-      function catchLoop(now) {
-        if (!catchRunning) return;
-        if (Math.random() < 0.018) {
-          const roll = Math.random();
-          const type = roll < 0.58 ? "fish" : roll < 0.74 ? "heart" : roll < 0.91 ? "bomb" : "gold";
-          catchObjects.push({
-            type,
-            x: 0.07 + Math.random() * 0.86,
-            y: -0.08,
-            speed: type === "gold" ? 0.00055 : 0.00024 + Math.random() * 0.00018,
-            rotation: Math.random() * 0.25 - 0.125,
-          });
-        }
-        catchObjects.forEach((obj) => { obj.y += obj.speed * 16.67; });
-
-        const playerWidth = 0.15;
-        catchObjects = catchObjects.filter((obj) => {
-          if (obj.y > 0.86 && obj.y < 0.98 && Math.abs(obj.x - catchCatX) < playerWidth) {
-            if (obj.type === "bomb") {
-              catchLives -= 1;
-              catExpressionUntil = performance.now() + 900;
-              catExpressionSource = "bomb";
-              updateCatchLives();
-              createCatchBurst(obj.x, obj.y);
-            } else if (obj.type === "heart") {
-              catchScore += 2;
-              if (catchLives < 3) catchLives += 1;
-              catExpressionUntil = performance.now() + 700;
-              catExpressionSource = "happy";
-              updateCatchLives();
-            } else if (obj.type === "gold") {
-              catchScore += 5;
-              catExpressionUntil = performance.now() + 700;
-              catExpressionSource = "happy";
-            } else {
-              catchScore += 1;
-              catExpressionUntil = performance.now() + 700;
-              catExpressionSource = "happy";
-            }
-            document.querySelector("#catchScore").textContent = `Skor ${catchScore}`;
-            if (catchLives <= 0) {
-              catchRunning = false;
-              catExpressionUntil = 0;
-            }
-            return false;
-          }
-          return obj.y < 1.08;
-        });
-        drawCatchScene(now);
-        if (catchRunning) catchAnimation = window.requestAnimationFrame(catchLoop);
-        else window.setTimeout(() => { if (!catchRunning) document.querySelector("#catchScore").textContent = `Oyun bitti • Skor ${catchScore}`; }, 200);
-      }
-
-      function createCatchBurst(x, y) {
-        const canvas = document.querySelector("#catchCanvas");
-        const ctx = canvas.getContext("2d");
-        ctx.save();
-        ctx.translate(x * canvas.width, y * canvas.height);
-        ctx.fillStyle = "#ffb44a";
-        for (let i = 0; i < 12; i++) {
-          const angle = (Math.PI * 2 * i) / 12;
-          ctx.fillRect(Math.cos(angle) * 18, Math.sin(angle) * 18, 5, 5);
-        }
-        ctx.restore();
-      }
-
-      function drawCatchScene(now = performance.now()) {
-        const canvas = document.querySelector("#catchCanvas");
-        const ctx = canvas.getContext("2d");
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        sky.addColorStop(0, "#11183d");
-        sky.addColorStop(1, "#3b5e88");
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        const imageMap = {
-          fish: "assets/fish-game.png",
-          heart: "assets/heart-game.png",
-          bomb: "assets/bomb.png",
-          gold: "assets/golden-fish.png",
-        };
-        catchObjects.forEach((obj) => {
-          if (!obj.image) {
-            obj.image = new Image();
-            obj.image.src = imageMap[obj.type];
-          }
-          if (obj.image.complete) {
-            const size = obj.type === "bomb" ? 58 : obj.type === "gold" ? 72 : 48;
-            ctx.save();
-            ctx.translate(obj.x * canvas.width, obj.y * canvas.height);
-            ctx.rotate(obj.rotation);
-            ctx.drawImage(obj.image, -size / 2, -size / 2, size, size);
-            ctx.restore();
-          }
-        });
-
-        let catSource = "assets/cat-game.png";
-        if (now < catExpressionUntil) {
-          catSource = catExpressionSource === "bomb" ? "assets/player-cat-bomb.png" : "assets/happycat.png";
-        }
-        if (!drawCatchScene.catImage) {
-          drawCatchScene.catImage = new Image();
-        }
-        if (drawCatchScene.catSource !== catSource) {
-          drawCatchScene.catSource = catSource;
-          drawCatchScene.catImage.src = catSource;
-        }
-        const catSize = Math.min(118, canvas.width * 0.16);
-        if (drawCatchScene.catImage.complete) {
-          ctx.drawImage(drawCatchScene.catImage, catchCatX * canvas.width - catSize / 2, canvas.height - catSize - 8, catSize, catSize);
-        }
-      }
-
-      let snakeTouchStart = null;
-      document.querySelector("#snakeCanvas").addEventListener("pointerdown", (event) => {
-        snakeTouchStart = { x: event.clientX, y: event.clientY };
-      });
-      document.querySelector("#snakeCanvas").addEventListener("pointerup", (event) => {
-        if (!snakeTouchStart) return;
-        const dx = event.clientX - snakeTouchStart.x;
-        const dy = event.clientY - snakeTouchStart.y;
-        snakeTouchStart = null;
-        if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
-        if (Math.abs(dx) > Math.abs(dy)) {
-          snakeNextDirection = dx > 0
-            ? (snakeDirection.x === -1 ? snakeDirection : { x: 1, y: 0 })
-            : (snakeDirection.x === 1 ? snakeDirection : { x: -1, y: 0 });
-        } else {
-          snakeNextDirection = dy > 0
-            ? (snakeDirection.y === -1 ? snakeDirection : { x: 0, y: 1 })
-            : (snakeDirection.y === 1 ? snakeDirection : { x: 0, y: -1 });
-        }
-      });
-
-      const catchCanvas = document.querySelector("#catchCanvas");
-      catchCanvas.addEventListener("pointermove", (event) => {
-        const rect = catchCanvas.getBoundingClientRect();
-        catchCatX = Math.max(0.08, Math.min(0.92, (event.clientX - rect.left) / rect.width));
-      });
-      catchCanvas.addEventListener("pointerdown", (event) => {
-        const rect = catchCanvas.getBoundingClientRect();
-        catchCatX = Math.max(0.08, Math.min(0.92, (event.clientX - rect.left) / rect.width));
-      });
-
-      async function saveMood(mood) {
-        document.querySelectorAll(".mood-button").forEach((button) => {
-          button.classList.toggle("selected", button.dataset.mood === mood);
-        });
-        const labels = { mutlu: "Mutlu ☀️", ozledim: "Özledim 🩷", uykulu: "Uykulu 🌙", ac: "Aç 🍓" };
-        document.querySelector("#moodStatus").textContent = `Bugün: ${labels[mood]} • İkimiz için güncellendi ♡`;
-        try {
-          const { databaseApi, database } = await initializeDrawingFirebase();
-          await databaseApi.set(databaseApi.ref(database, "gunluk-ruh-hali"), {
-            mood,
-            updatedAt: Date.now(),
-          });
-        } catch (error) {
-          console.error("Ruh hali kaydedilemedi.", error);
-        }
-      }
-
-      async function connectMood() {
-        try {
-          const { databaseApi, database } = await initializeDrawingFirebase();
-          databaseApi.onValue(databaseApi.ref(database, "gunluk-ruh-hali"), (snapshot) => {
-            const value = snapshot.val();
-            if (!value || typeof value.mood !== "string") return;
-            document.querySelectorAll(".mood-button").forEach((button) => {
-              button.classList.toggle("selected", button.dataset.mood === value.mood);
-            });
-            const labels = { mutlu: "Mutlu ☀️", ozledim: "Özledim 🩷", uykulu: "Uykulu 🌙", ac: "Aç 🍓" };
-            document.querySelector("#moodStatus").textContent = `Günün ruh hali: ${labels[value.mood] || value.mood} ♡`;
-          });
-        } catch (error) {
-          console.error("Ruh hali dinlemesi başlatılamadı.", error);
-        }
-      }
-      connectMood();
 
       function openDrawingScreen() {
         mainPage.hidden = true;
