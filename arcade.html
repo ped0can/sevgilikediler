@@ -34,6 +34,23 @@
     .leader-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:900; }
     .leader-score { color:#d25b91; font-weight:900; }
     .empty-board { color:#7899a3; font-size:12px; text-align:center; }
+    .clear-scores-button {
+      display:block;
+      width:min(190px,100%);
+      margin:14px auto 2px;
+      padding:0;
+      border:0;
+      background:transparent;
+      box-shadow:none;
+    }
+    .clear-scores-button:hover { transform:translateY(-2px); filter:brightness(1.04); }
+    .clear-scores-button:active { transform:translateY(1px); }
+    .clear-scores-button img {
+      display:block;
+      width:100%;
+      height:auto;
+      image-rendering:auto;
+    }
     .name-modal { position:fixed; z-index:20; inset:0; display:grid; place-items:center; padding:18px; background:rgba(44,104,126,.42); backdrop-filter:blur(8px); }
     .name-modal[hidden] { display:none; }
     .name-card { width:min(390px,100%); padding:22px; border:2px solid #fff; border-radius:22px; background:linear-gradient(145deg,#fff,#dff9fb); text-align:center; box-shadow:0 22px 55px rgba(38,112,139,.28); }
@@ -79,6 +96,9 @@
       <aside class="leaderboard">
         <h2>♡ En İyi Skorlar</h2>
         <div id="leaderRows"></div>
+        <button id="clearScores" class="clear-scores-button" type="button" aria-label="Tüm oyun skorlarını temizle" title="Skorları temizle">
+          <img src="assets/skor-clear.png" alt="Skorları Temizle" />
+        </button>
       </aside>
     </div>
   </main>
@@ -94,7 +114,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, push, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, push, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBv1_4sEjboQutT6FmG4VjEgSz1vBDp3rY",
@@ -158,6 +178,16 @@
       await set(push(scoresRef), { name:playerName, score:Number(score), game, createdAt:Date.now() });
     }
 
+    document.querySelector("#clearScores").addEventListener("click", async () => {
+      if (!confirm("Tüm yılan ve balık yakalama skorları temizlensin mi?")) return;
+      try {
+        await remove(scoresRef);
+      } catch (error) {
+        console.error("Skorlar temizlenemedi.", error);
+        alert("Skorlar temizlenemedi. Firebase kurallarını kontrol et.");
+      }
+    });
+
     // Pixel cat snake
     const snakeCanvas=document.querySelector("#snakeCanvas"), sctx=snakeCanvas.getContext("2d");
     const catHead=new Image(); catHead.src="assets/cat.png";
@@ -206,7 +236,11 @@
     const catchCanvas=document.querySelector("#catchCanvas"), cctx=catchCanvas.getContext("2d");
     const assets={cat:"assets/cat.png",happy:"assets/happycat.png",bomb:"assets/player-cat-bomb.png",fish:"assets/fish.png",gold:"assets/golden-fish.png",heart:"assets/heart.png",life:"assets/can-panel.png",bombObj:"assets/bomb.png"};
     const images={}; Object.entries(assets).forEach(([key,src])=>{ images[key]=new Image(); images[key].src=src; });
+    const DEBUG_HITBOX = false;
+    const CAT_HITBOX_RADIUS_RATIO = 0.32;
+    const BOMB_HITBOX_RADIUS_RATIO = 0.28;
     let catX=180, catPose="cat", catchScore=0, lives=3, objects=[], catchTimer=null, catchRunning=false, explosions=[];
+    let bombInvulnerableUntil = 0;
     function renderLives(){ const box=document.querySelector("#catchLives"); box.replaceChildren(); for(let i=0;i<lives;i++){ const img=document.createElement("img"); img.src=assets.life; box.appendChild(img); } }
     function drawCatch(){
       cctx.clearRect(0,0,420,520);
@@ -216,8 +250,24 @@
       objects.forEach(obj=>{
         let key=obj.type==="normal"? "fish":obj.type==="gold"?"gold":obj.type==="heart"?"heart":"bombObj";
         cctx.drawImage(images[key],obj.x,obj.y,obj.size,obj.size);
+        if (DEBUG_HITBOX && obj.type==="bomb") {
+          const bombRadius=obj.size*BOMB_HITBOX_RADIUS_RATIO;
+          cctx.beginPath();
+          cctx.arc(obj.x+obj.size/2,obj.y+obj.size/2,bombRadius,0,Math.PI*2);
+          cctx.strokeStyle="#ff4d6d";
+          cctx.lineWidth=2;
+          cctx.stroke();
+        }
       });
       cctx.drawImage(images[catPose],catX,448,78,72);
+      if (DEBUG_HITBOX) {
+        const catRadius=78*CAT_HITBOX_RADIUS_RATIO;
+        cctx.beginPath();
+        cctx.arc(catX+39,448+36,catRadius,0,Math.PI*2);
+        cctx.strokeStyle="#62e6ff";
+        cctx.lineWidth=2;
+        cctx.stroke();
+      }
       explosions.forEach((fx,index)=>{
         cctx.globalAlpha=Math.max(0,fx.life/18); cctx.fillStyle="#ffb53d";
         for(let i=0;i<8;i++){ const angle=i*Math.PI/4, radius=(18-fx.life)*2; cctx.fillRect(fx.x+Math.cos(angle)*radius,fx.y+Math.sin(angle)*radius,5,5); }
@@ -235,21 +285,49 @@
       if(Math.random()<0.035) spawnCatchObject();
       objects.forEach((obj,index)=>{
         obj.y+=obj.speed;
-        if(obj.y+obj.size>448&&obj.y<520&&obj.x+obj.size>catX&&obj.x<catX+78){
-          if(obj.type==="bomb"){ lives--; explosions.push({x:obj.x+obj.size/2,y:obj.y+obj.size/2,life:18}); catPose="bomb"; setTimeout(()=>{if(catchRunning)catPose="cat";},700); }
-          else if(obj.type==="heart"){ catchScore+=2; lives=Math.min(3,lives+1); catPose="happy"; setTimeout(()=>{if(catchRunning)catPose="cat";},450); }
+        if(obj.type==="bomb"){
+          const catWidth=78, catHeight=72;
+          const catCenterX=catX+catWidth/2;
+          const catCenterY=448+catHeight/2;
+          const bombCenterX=obj.x+obj.size/2;
+          const bombCenterY=obj.y+obj.size/2;
+          const catRadius=catWidth*CAT_HITBOX_RADIUS_RATIO;
+          const bombRadius=obj.size*BOMB_HITBOX_RADIUS_RATIO;
+          const dx=bombCenterX-catCenterX;
+          const dy=bombCenterY-catCenterY;
+          const collisionDistance=catRadius+bombRadius;
+          if(dx*dx+dy*dy<=collisionDistance*collisionDistance){
+            if(performance.now()>=bombInvulnerableUntil){
+              bombInvulnerableUntil=performance.now()+500;
+              lives--;
+              explosions.push({x:bombCenterX,y:bombCenterY,life:18});
+              catPose="bomb";
+              setTimeout(()=>{if(catchRunning)catPose="cat";},700);
+              document.querySelector("#catchScore").textContent=`Skor ${catchScore}`;
+              renderLives();
+              if(lives<=0){
+                objects.splice(index,1);
+                endCatch();
+                return;
+              }
+            }
+            objects.splice(index,1);
+          } else if(obj.y>530){
+            objects.splice(index,1);
+          }
+        } else if(obj.y+obj.size>448&&obj.y<520&&obj.x+obj.size>catX&&obj.x<catX+78){
+          if(obj.type==="heart"){ catchScore+=2; lives=Math.min(3,lives+1); catPose="happy"; setTimeout(()=>{if(catchRunning)catPose="cat";},450); }
           else if(obj.type==="gold"){ catchScore+=5; catPose="happy"; setTimeout(()=>{if(catchRunning)catPose="cat";},450); }
           else { catchScore++; catPose="happy"; setTimeout(()=>{if(catchRunning)catPose="cat";},350); }
           document.querySelector("#catchScore").textContent=`Skor ${catchScore}`;
           renderLives(); objects.splice(index,1);
-          if(lives<=0) endCatch();
         } else if(obj.y>530) objects.splice(index,1);
       });
       drawCatch();
     }
     function startCatch(){
       if(!playerName){ nameModal.hidden=false; return; }
-      clearInterval(catchTimer); objects=[]; explosions=[]; catchScore=0; lives=3; catX=171; catPose="cat"; catchRunning=true;
+      clearInterval(catchTimer); objects=[]; explosions=[]; catchScore=0; lives=3; catX=171; catPose="cat"; catchRunning=true; bombInvulnerableUntil=0;
       document.querySelector("#catchScore").textContent="Skor 0"; renderLives(); drawCatch();
       catchTimer=setInterval(catchStep,16);
       document.querySelector("#catchStatus").textContent=`${playerName}, kediyi hareket ettir!`;
