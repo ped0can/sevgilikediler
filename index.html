@@ -2577,12 +2577,59 @@
       .sticky-note-photo {
         display: block;
         width: 100%;
-        max-height: 150px;
+        height: auto;
+        max-height: 220px;
         margin: 7px 0 0;
         border: 2px solid rgba(255, 255, 255, 0.92);
         border-radius: 9px;
-        object-fit: cover;
+        object-fit: contain;
         background: rgba(255, 255, 255, 0.55);
+        cursor: zoom-in;
+      }
+
+      .sticky-photo-dialog {
+        width: min(92vw, 980px);
+        max-width: none;
+        max-height: 94vh;
+        overflow: auto;
+        padding: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.96);
+        border-radius: 22px;
+        background: linear-gradient(145deg, #fff, #e6faff);
+        box-shadow: 0 22px 65px rgba(27, 80, 100, 0.34);
+      }
+
+      .sticky-photo-dialog::backdrop {
+        background: rgba(25, 63, 83, 0.72);
+        backdrop-filter: blur(6px);
+      }
+
+      .sticky-photo-dialog-close {
+        display: block;
+        width: 38px;
+        height: 38px;
+        min-height: 38px;
+        margin: 0 0 8px auto;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, 0.96);
+        border-radius: 50%;
+        background: linear-gradient(180deg, #fff, #ffd9e9);
+        color: #9e4c75;
+        font-size: 21px;
+        line-height: 1;
+      }
+
+      .sticky-photo-dialog-image {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: calc(94vh - 82px);
+        margin: 0 auto;
+        border: 4px solid #fff;
+        border-radius: 14px;
+        object-fit: contain;
+        box-shadow: 0 8px 25px rgba(38, 111, 132, 0.2);
       }
 
       .sticky-note-time {
@@ -3064,6 +3111,10 @@
         <p class="memory-dialog-note">Bu kareye her baktığımda iyi ki diyorum.</p>
       </div>
     </dialog>
+    <dialog id="stickyPhotoDialog" class="sticky-photo-dialog" aria-label="Not fotoğrafı büyütülmüş görünüm">
+      <button id="closeStickyPhotoDialog" class="sticky-photo-dialog-close" type="button" aria-label="Fotoğrafı kapat">×</button>
+      <img id="stickyPhotoDialogImage" class="sticky-photo-dialog-image" alt="" />
+    </dialog>
     <audio id="popSound" src="assets/balon.mp3" preload="auto"></audio>
 
     <script>
@@ -3092,6 +3143,9 @@
       const stickyPhotoPreview = document.querySelector("#stickyPhotoPreview");
       const stickyPhotoPreviewImage = document.querySelector("#stickyPhotoPreviewImage");
       const removeStickyPhoto = document.querySelector("#removeStickyPhoto");
+      const stickyPhotoDialog = document.querySelector("#stickyPhotoDialog");
+      const stickyPhotoDialogImage = document.querySelector("#stickyPhotoDialogImage");
+      const closeStickyPhotoDialogButton = document.querySelector("#closeStickyPhotoDialog");
       const colorPalette = document.querySelector("#colorPalette");
       const brushSize = document.querySelector("#brushSize");
       const clearDrawingButton = document.querySelector("#clearDrawing");
@@ -3528,6 +3582,12 @@
           memoryDialog.close();
         }
       });
+      closeStickyPhotoDialogButton.addEventListener("click", () => stickyPhotoDialog.close());
+      stickyPhotoDialog.addEventListener("click", (event) => {
+        if (event.target === stickyPhotoDialog) {
+          stickyPhotoDialog.close();
+        }
+      });
 
       function revealMemory(card) {
         if (card.classList.contains("revealed")) {
@@ -3768,6 +3828,17 @@
             photoElement.className = "sticky-note-photo";
             photoElement.src = note.photo;
             photoElement.alt = "Yapışkan nota eklenen fotoğraf";
+            photoElement.tabIndex = 0;
+            photoElement.setAttribute("role", "button");
+            photoElement.setAttribute("aria-label", `${author.textContent} tarafından eklenen fotoğrafı büyüt`);
+            photoElement.title = "Fotoğrafı büyüt";
+            photoElement.addEventListener("click", () => openStickyNotePhoto(photoElement));
+            photoElement.addEventListener("keydown", (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                openStickyNotePhoto(photoElement);
+              }
+            });
           }
 
           const reactions = document.createElement("div");
@@ -3905,6 +3976,12 @@
           card.append(reactions, time, remove);
           stickyNoteList.appendChild(card);
         });
+      }
+
+      function openStickyNotePhoto(photo) {
+        stickyPhotoDialogImage.src = photo.src;
+        stickyPhotoDialogImage.alt = photo.alt;
+        stickyPhotoDialog.showModal();
       }
 
       async function addStickyReaction(databaseApi, noteKey, emoji) {
