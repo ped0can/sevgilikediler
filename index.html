@@ -2260,6 +2260,21 @@
         line-height: 1.1;
       }
 
+      button.clear-drawing:disabled {
+        opacity: 0.42;
+        cursor: default;
+      }
+
+      button.undo-drawing {
+        background: linear-gradient(180deg, #fff, #dff5ff);
+        color: #397c91;
+      }
+
+      button.redo-drawing {
+        background: linear-gradient(180deg, #fff, #fff0f7);
+        color: #9e4c75;
+      }
+
       .clear-drawing img {
         display: block;
         width: 34px;
@@ -3095,6 +3110,17 @@
                 <span>Geri al</span>
               </button>
               <button
+                id="redoDrawing"
+                class="clear-drawing redo-drawing"
+                type="button"
+                aria-label="Geri alınan çizgiyi ileri al"
+                title="Geri alınan çizgiyi ileri al"
+                disabled
+              >
+                <span aria-hidden="true">↷</span>
+                <span>İleri al</span>
+              </button>
+              <button
                 id="clearDrawing"
                 class="clear-drawing"
                 type="button"
@@ -3164,6 +3190,7 @@
       const colorPalette = document.querySelector("#colorPalette");
       const brushSize = document.querySelector("#brushSize");
       const undoDrawingButton = document.querySelector("#undoDrawing");
+      const redoDrawingButton = document.querySelector("#redoDrawing");
       const clearDrawingButton = document.querySelector("#clearDrawing");
       const backToSiteButton = document.querySelector("#backToSite");
       const liveClock = document.querySelector("#liveClock");
@@ -3265,6 +3292,8 @@
       let drawingErrorDetails = "";
       let clearingDrawing = false;
       let undoingDrawing = false;
+      let redoingDrawing = false;
+      const redoDrawingStrokes = [];
       let legacyDrawingMigrationStarted = false;
       let legacyDrawingMigrationPromise = null;
       let localStrokeSequence = 0;
@@ -3468,6 +3497,7 @@
       drawingCanvas.addEventListener("pointerup", finishDrawing);
       drawingCanvas.addEventListener("pointercancel", finishDrawing);
       undoDrawingButton.addEventListener("click", undoLastDrawingStroke);
+      redoDrawingButton.addEventListener("click", redoLastDrawingStroke);
       clearDrawingButton.addEventListener("click", clearSavedDrawing);
       backToSiteButton.addEventListener("click", closeDrawingScreen);
       window.addEventListener("resize", () => {
@@ -4344,6 +4374,7 @@
       function queueDrawingStroke(stroke) {
         const localKey = `local-${Date.now()}-${localStrokeSequence}`;
         localStrokeSequence += 1;
+        redoDrawingStrokes.length = 0;
         pendingDrawingStrokes.set(localKey, { stroke, inFlight: false, failed: false });
         updateDrawingSavedStatus();
         retryPendingDrawingWrites();
@@ -4398,6 +4429,7 @@
       function updateDrawingSavedStatus() {
         const strokeCount = getVisibleDrawingStrokes().length;
         undoDrawingButton.disabled = !strokeCount || undoingDrawing || clearingDrawing;
+        redoDrawingButton.disabled = !redoDrawingStrokes.length || undoingDrawing || clearingDrawing || redoingDrawing;
         if (drawingSyncError) {
           drawingSavedStatus.textContent = `Bulut eşitlemesi başarısız · ${drawingErrorDetails || "hata ayrıntısı konsolda"}`;
         } else if (!drawingDataLoaded) {
@@ -4471,6 +4503,7 @@
         }
         drawingStrokes = [];
         pendingDrawingStrokes.clear();
+        redoDrawingStrokes.length = 0;
         drawingDataLoaded = true;
         drawingSyncError = false;
         drawingErrorDetails = "";
@@ -4499,6 +4532,10 @@
           const pendingEntries = Array.from(pendingDrawingStrokes.entries());
           const latestPending = pendingEntries[pendingEntries.length - 1];
           if (latestPending) {
+            redoDrawingStrokes.push({
+              key: latestPending[0],
+              stroke: latestPending[1].stroke,
+            });
             pendingDrawingStrokes.delete(latestPending[0]);
             drawingSyncError = Array.from(pendingDrawingStrokes.values())
               .some((entry) => entry.failed);
@@ -4512,26 +4549,64 @@
 
           const { databaseApi, strokesRef } = await initializeDrawingFirebase();
           drawingStrokesRef = strokesRef;
-          const snapshot = await databaseApi.get(strokesRef);
-          let latestStrokeKey = null;
-          snapshot.forEach((childSnapshot) => {
-            if (isValidDrawingStroke(childSnapshot.val())) {
-              latestStrokeKey = childSnapshot.key;
-            }
-          });
-          if (!latestStrokeKey) {
+          const latestSaved = drawingStrokes[drawingStrokes.length - 1];
+          if (!latestSaved || !isValidDrawingStroke(latestSaved.stroke)) {
             drawingNotice.hidden = true;
             return;
           }
 
-          await databaseApi.remove(databaseApi.child(strokesRef, latestStrokeKey));
-          drawingStrokes = drawingStrokes.filter(({ key }) => key !== latestStrokeKey);
+          redoDrawingStrokes.push({
+            key: latestSaved.key,
+            stroke: latestSaved.stroke,
+          });
+          await databaseApi.remove(databaseApi.child(strokesRef, latestSaved.key));
+          drawingStrokes = drawingStrokes.filter(({ key }) => key !== latestSaved.key);
           redrawDrawing();
           drawingNotice.hidden = true;
         } catch (error) {
           setDrawingFirebaseError("geri alma", error);
         } finally {
           undoingDrawing = false;
+          clearDrawingButton.disabled = false;
+          updateDrawingSavedStatus();
+        }
+      }
+
+      async function redoLastDrawingStroke() {
+        if (redoingDrawing || undoingDrawing || clearingDrawing) {
+          return;
+        }
+
+        const latestRedo = redoDrawingStrokes.pop();
+        if (!latestRedo) {
+          updateDrawingSavedStatus();
+          return;
+        }
+
+        redoingDrawing = true;
+        redoDrawingButton.disabled = true;
+        undoDrawingButton.disabled = true;
+        clearDrawingButton.disabled = true;
+        updateDrawingSavedStatus();
+        try {
+          const { databaseApi, strokesRef } = await initializeDrawingFirebase();
+          drawingStrokesRef = strokesRef;
+          const strokeReference = latestRedo.key.startsWith("local-")
+            ? databaseApi.push(strokesRef)
+            : databaseApi.child(strokesRef, latestRedo.key);
+          await databaseApi.set(strokeReference, latestRedo.stroke);
+
+          const firebaseKey = strokeReference.key;
+          if (!drawingStrokes.some(({ key }) => key === firebaseKey)) {
+            drawingStrokes.push({ key: firebaseKey, stroke: latestRedo.stroke });
+          }
+          redrawDrawing();
+          drawingNotice.hidden = true;
+        } catch (error) {
+          redoDrawingStrokes.push(latestRedo);
+          setDrawingFirebaseError("ileri alma", error);
+        } finally {
+          redoingDrawing = false;
           clearDrawingButton.disabled = false;
           updateDrawingSavedStatus();
         }
