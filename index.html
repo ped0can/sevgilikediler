@@ -2228,6 +2228,10 @@
         transform: scale(1.08);
       }
 
+      button.color-swatch-white {
+        border-color: #9bb8c1;
+      }
+
       button.color-swatch:hover {
         transform: scale(1.08);
       }
@@ -3080,6 +3084,17 @@
               <label class="drawing-tool-label" for="brushSize">UÇ</label>
               <input id="brushSize" type="range" min="2" max="24" value="7" aria-label="Fırça kalınlığı" />
               <button
+                id="undoDrawing"
+                class="clear-drawing undo-drawing"
+                type="button"
+                aria-label="Son çizgiyi geri al"
+                title="Son çizgiyi geri al"
+                disabled
+              >
+                <span aria-hidden="true">↶</span>
+                <span>Geri al</span>
+              </button>
+              <button
                 id="clearDrawing"
                 class="clear-drawing"
                 type="button"
@@ -3148,6 +3163,7 @@
       const closeStickyPhotoDialogButton = document.querySelector("#closeStickyPhotoDialog");
       const colorPalette = document.querySelector("#colorPalette");
       const brushSize = document.querySelector("#brushSize");
+      const undoDrawingButton = document.querySelector("#undoDrawing");
       const clearDrawingButton = document.querySelector("#clearDrawing");
       const backToSiteButton = document.querySelector("#backToSite");
       const liveClock = document.querySelector("#liveClock");
@@ -3210,6 +3226,7 @@
         { value: "#5578de", label: "Mavi" },
         { value: "#9b6bd3", label: "Mor" },
         { value: "#44515f", label: "Koyu gri" },
+        { value: "#ffffff", label: "Beyaz (silgi)" },
       ];
       const themes = [
         { page: "#c6f4fb", card: "rgba(248, 255, 255, 0.72)", ink: "#28556e", pink: "#ffafd3", pinkDark: "#d967a0", cream: "#f7ffff", lavender: "#d8f4ff", mint: "#a7eade", yellow: "#fff1a8", shadow: "#76cbd8" },
@@ -3247,6 +3264,7 @@
       let drawingSyncError = false;
       let drawingErrorDetails = "";
       let clearingDrawing = false;
+      let undoingDrawing = false;
       let legacyDrawingMigrationStarted = false;
       let legacyDrawingMigrationPromise = null;
       let localStrokeSequence = 0;
@@ -3429,6 +3447,9 @@
       const paletteButtons = drawingColors.map((color) => {
         const button = document.createElement("button");
         button.className = "color-swatch";
+        if (color.value === "#ffffff") {
+          button.classList.add("color-swatch-white");
+        }
         button.type = "button";
         button.style.setProperty("--swatch-color", color.value);
         button.setAttribute("aria-label", `${color.label} rengi seç`);
@@ -3446,6 +3467,7 @@
       drawingCanvas.addEventListener("pointermove", continueDrawing);
       drawingCanvas.addEventListener("pointerup", finishDrawing);
       drawingCanvas.addEventListener("pointercancel", finishDrawing);
+      undoDrawingButton.addEventListener("click", undoLastDrawingStroke);
       clearDrawingButton.addEventListener("click", clearSavedDrawing);
       backToSiteButton.addEventListener("click", closeDrawingScreen);
       window.addEventListener("resize", () => {
@@ -4375,6 +4397,7 @@
 
       function updateDrawingSavedStatus() {
         const strokeCount = getVisibleDrawingStrokes().length;
+        undoDrawingButton.disabled = !strokeCount || undoingDrawing || clearingDrawing;
         if (drawingSyncError) {
           drawingSavedStatus.textContent = `Bulut eşitlemesi başarısız · ${drawingErrorDetails || "hata ayrıntısı konsolda"}`;
         } else if (!drawingDataLoaded) {
@@ -4411,7 +4434,7 @@
           return;
         }
 
-        if (clearingDrawing) {
+        if (clearingDrawing || undoingDrawing) {
           return;
         }
 
@@ -4432,9 +4455,9 @@
           await databaseApi.remove(strokesRef);
         } catch (error) {
           setDrawingFirebaseError("silme", error);
-          updateDrawingSavedStatus();
           clearingDrawing = false;
           clearDrawingButton.disabled = false;
+          updateDrawingSavedStatus();
           return;
         }
 
@@ -4453,9 +4476,65 @@
         drawingErrorDetails = "";
         redrawDrawing();
         drawingNotice.hidden = true;
-        updateDrawingSavedStatus();
         clearingDrawing = false;
         clearDrawingButton.disabled = false;
+        updateDrawingSavedStatus();
+      }
+
+      async function undoLastDrawingStroke() {
+        if (undoingDrawing || clearingDrawing) {
+          return;
+        }
+
+        if (currentStroke) {
+          finishDrawing();
+        }
+
+        undoingDrawing = true;
+        undoDrawingButton.disabled = true;
+        clearDrawingButton.disabled = true;
+        updateDrawingSavedStatus();
+        try {
+          await Promise.all(Array.from(pendingDrawingWrites));
+          const pendingEntries = Array.from(pendingDrawingStrokes.entries());
+          const latestPending = pendingEntries[pendingEntries.length - 1];
+          if (latestPending) {
+            pendingDrawingStrokes.delete(latestPending[0]);
+            drawingSyncError = Array.from(pendingDrawingStrokes.values())
+              .some((entry) => entry.failed);
+            drawingErrorDetails = drawingSyncError ? drawingErrorDetails : "";
+            redrawDrawing();
+            if (!drawingSyncError) {
+              drawingNotice.hidden = true;
+            }
+            return;
+          }
+
+          const { databaseApi, strokesRef } = await initializeDrawingFirebase();
+          drawingStrokesRef = strokesRef;
+          const snapshot = await databaseApi.get(strokesRef);
+          let latestStrokeKey = null;
+          snapshot.forEach((childSnapshot) => {
+            if (isValidDrawingStroke(childSnapshot.val())) {
+              latestStrokeKey = childSnapshot.key;
+            }
+          });
+          if (!latestStrokeKey) {
+            drawingNotice.hidden = true;
+            return;
+          }
+
+          await databaseApi.remove(databaseApi.child(strokesRef, latestStrokeKey));
+          drawingStrokes = drawingStrokes.filter(({ key }) => key !== latestStrokeKey);
+          redrawDrawing();
+          drawingNotice.hidden = true;
+        } catch (error) {
+          setDrawingFirebaseError("geri alma", error);
+        } finally {
+          undoingDrawing = false;
+          clearDrawingButton.disabled = false;
+          updateDrawingSavedStatus();
+        }
       }
 
       function resizeDrawingCanvas() {
@@ -4499,6 +4578,9 @@
         }
 
         const lineWidth = Math.max(1, stroke.widthRatio * width);
+        drawingContext.globalCompositeOperation = stroke.color === "#ffffff"
+          ? "destination-out"
+          : "source-over";
         drawingContext.strokeStyle = stroke.color;
         drawingContext.fillStyle = stroke.color;
         drawingContext.lineWidth = lineWidth;
@@ -4538,7 +4620,7 @@
       }
 
       function startDrawing(event) {
-        if (clearingDrawing || (event.pointerType === "mouse" && event.button !== 0)) {
+        if (clearingDrawing || undoingDrawing || (event.pointerType === "mouse" && event.button !== 0)) {
           return;
         }
 
@@ -4572,6 +4654,9 @@
           const previous = currentStroke.points[currentStroke.points.length - 1];
           const next = getDrawingPoint(sample, bounds);
           currentStroke.points.push(next);
+          drawingContext.globalCompositeOperation = currentStroke.color === "#ffffff"
+            ? "destination-out"
+            : "source-over";
           drawingContext.strokeStyle = currentStroke.color;
           drawingContext.lineWidth = Math.max(1, currentStroke.widthRatio * bounds.width);
           drawingContext.lineCap = "round";
