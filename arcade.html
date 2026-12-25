@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#8bdef5">
+  <meta name="theme-color" content="#fff8fb">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="SevgiliKediler">
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/logo.jpeg">
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpeg">
   <title>Piksel Oyun Köşesi</title>
   <style>
     :root { --ink:#28556e; --pink:#ef87b5; --mint:#bfeee5; }
@@ -788,7 +790,7 @@
       moving: { bounds: { x: 103, y: 319, width: 562, height: 170 } },
       breaking: { bounds: { x: 101, y: 317, width: 566, height: 176 } },
       spring: { bounds: { x: 219, y: 301, width: 330, height: 276 }, visibleWidth: 46 },
-      springEffect: { bounds: { x: 164, y: 337, width: 440, height: 240 }, visibleWidth: 52 },
+      springEffect: { bounds: { x: 164, y: 337, width: 440, height: 240 }, visibleWidth: 46 },
     };
     const jumpWidth = jumpCanvas.width;
     const jumpHeight = jumpCanvas.height;
@@ -804,15 +806,16 @@
 
     function createJumpPlatform(x, y, type) {
       const forceSpring = jumpPlatformSequence > 0 && jumpPlatformSequence % 5 === 0;
-      const platformType = forceSpring ? "green" : type;
+      const platformType = forceSpring ? "spring" : type;
       jumpPlatformSequence++;
-      const width = platformType === "moving" ? 55 : 58;
+      const width = platformType === "spring"
+        ? jumpPlatformSprites.spring.visibleWidth
+        : platformType === "moving" ? 55 : 58;
       const bounds = jumpPlatformSprites[platformType].bounds;
       return {
         x, y, width, height: width * bounds.height / bounds.width,
         type: platformType, direction: Math.random() < 0.5 ? -1 : 1,
         active: true,
-        spring: platformType !== "breaking" && (forceSpring || Math.random() < 0.12),
         springEffectUntil: 0,
       };
     }
@@ -850,10 +853,14 @@
       }
       jumpPlatforms.forEach((platform) => {
         if (!platform.active) return;
-        const sprite = jumpPlatformSprites[platform.type];
-        const image = jumpPlatformImages[platform.type];
+        const spriteKey = platform.type === "spring" && performance.now() < platform.springEffectUntil
+          ? "springEffect"
+          : platform.type;
+        const sprite = jumpPlatformSprites[spriteKey];
+        const image = jumpPlatformImages[spriteKey];
         if (image.complete && image.naturalWidth > 0) {
-          const scale = platform.width / sprite.bounds.width;
+          const visibleWidth = sprite.visibleWidth || platform.width;
+          const scale = visibleWidth / sprite.bounds.width;
           jumpContext.drawImage(
             image,
             platform.x - sprite.bounds.x * scale,
@@ -862,25 +869,15 @@
             image.naturalHeight * scale,
           );
         } else {
-          jumpContext.fillStyle = platform.type === "moving" ? "#399fd0"
-            : platform.type === "breaking" ? "#9a6647" : "#39ae78";
-          jumpContext.fillRect(platform.x, platform.y, platform.width, platform.height);
-        }
-        if (platform.spring) {
-          const springKey = performance.now() < platform.springEffectUntil ? "springEffect" : "spring";
-          const springSprite = jumpPlatformSprites[springKey];
-          const springImage = jumpPlatformImages[springKey];
-          if (springImage.complete && springImage.naturalWidth > 0) {
-            const scale = springSprite.visibleWidth / springSprite.bounds.width;
-            const visibleX = platform.x + (platform.width - springSprite.visibleWidth) / 2;
-            const visibleBottom = platform.y;
-            jumpContext.drawImage(
-              springImage,
-              visibleX - springSprite.bounds.x * scale,
-              visibleBottom - (springSprite.bounds.y + springSprite.bounds.height) * scale,
-              springImage.naturalWidth * scale,
-              springImage.naturalHeight * scale,
-            );
+          if (platform.type === "spring") {
+            jumpContext.fillStyle = "#ffb52e";
+            jumpContext.fillRect(platform.x, platform.y, platform.width, 6);
+            jumpContext.fillStyle = "#65778d";
+            jumpContext.fillRect(platform.x + 8, platform.y + 6, platform.width - 16, platform.height - 6);
+          } else {
+            jumpContext.fillStyle = platform.type === "moving" ? "#399fd0"
+              : platform.type === "breaking" ? "#9a6647" : "#39ae78";
+            jumpContext.fillRect(platform.x, platform.y, platform.width, platform.height);
           }
         }
       });
@@ -917,30 +914,10 @@
           && jumpPlayer.x + 5 < platform.x + platform.width;
         const crossesPlatform = previousBottom <= platform.y
           && jumpPlayer.y + jumpPlayer.height >= platform.y;
-        const springSprite = jumpPlatformSprites.spring;
-        const springLeft = platform.x + (platform.width - springSprite.visibleWidth) / 2;
-        const springTop = platform.y - springSprite.visibleWidth * springSprite.bounds.height / springSprite.bounds.width;
-        const overlapsSpring = platform.spring
-          && jumpPlayer.x + jumpPlayer.width - 5 > springLeft
-          && jumpPlayer.x + 5 < springLeft + springSprite.visibleWidth;
-        const crossesSpring = previousBottom <= springTop
-          && jumpPlayer.y + jumpPlayer.height >= springTop;
         if (
           !landedThisFrame
           &&
           platform.active
-          && jumpPlayer.velocityY > 0
-          && overlapsSpring
-          && crossesSpring
-        ) {
-          landedThisFrame = true;
-          jumpPlayer.y = springTop - jumpPlayer.height;
-          platform.springEffectUntil = performance.now() + 220;
-          jumpPlayer.velocityY = -15.5;
-          playSfx("spring");
-        } else if (
-          !landedThisFrame
-          && platform.active
           && jumpPlayer.velocityY > 0
           && platformOverlap
           && crossesPlatform
@@ -950,6 +927,11 @@
             platform.active = false;
             jumpPlayer.velocityY = -10.4;
             playSfx("breakPlatform");
+          } else if (platform.type === "spring") {
+            jumpPlayer.y = platform.y - jumpPlayer.height;
+            platform.springEffectUntil = performance.now() + 220;
+            jumpPlayer.velocityY = -15.5;
+            playSfx("spring");
           } else {
             jumpPlayer.velocityY = -10.4;
             playSfx("jump");
