@@ -137,6 +137,7 @@
         <div class="catch-wrap">
           <div id="catchLives" class="catch-hud" aria-label="Kalan can"></div>
           <canvas id="catchCanvas" class="catch-canvas" width="420" height="520" tabindex="0" aria-label="Kedi balık yakalama oyun alanı"></canvas>
+          <div id="catchPawLayer" class="pati-effect-layer" aria-hidden="true"></div>
         </div>
         <p id="catchStatus" class="status">Adınla oyuna başla.</p>
       </section>
@@ -455,6 +456,7 @@
 
     // Catch game
     const catchCanvas=document.querySelector("#catchCanvas"), cctx=catchCanvas.getContext("2d");
+    const catchPawLayer=document.querySelector("#catchPawLayer");
     const assets={cat:"assets/cat.png",happy:"assets/happycat.png",bomb:"assets/player-cat-bomb.png",fish:"assets/fish.png",gold:"assets/golden-fish.png",heart:"assets/heart.png",life:"assets/can-panel.png",bombObj:"assets/bomb.png",paw:"assets/pati.png"};
     const images={}; Object.entries(assets).forEach(([key,src])=>{ images[key]=new Image(); images[key].src=src; });
     function showPawEffect(layer,targetX,targetY){
@@ -560,6 +562,15 @@
           }
         } else if(obj.y+obj.size>448&&obj.y<520&&obj.x+obj.size>catX&&obj.x<catX+78){
           playSfx("pickup");
+          if (obj.type === "normal" || obj.type === "gold") {
+            const canvasRect = catchCanvas.getBoundingClientRect();
+            const effectRect = catchPawLayer.getBoundingClientRect();
+            showPawEffect(
+              catchPawLayer,
+              canvasRect.left + (obj.x + obj.size / 2) / 420 * canvasRect.width - effectRect.left,
+              canvasRect.top + (obj.y + obj.size / 2) / 520 * canvasRect.height - effectRect.top,
+            );
+          }
           if(obj.type==="heart"){ catchScore+=2; lives=Math.min(3,lives+1); catPose="happy"; setTimeout(()=>{if(catchRunning)catPose="cat";},450); }
           else if(obj.type==="gold"){ catchScore+=5; catPose="happy"; setTimeout(()=>{if(catchRunning)catPose="cat";},450); }
           else { catchScore++; catPose="happy"; setTimeout(()=>{if(catchRunning)catPose="cat";},350); }
@@ -724,9 +735,6 @@
         if (isBomb) {
           playSfx("bomb");
         } else {
-          const targetRect=target.getBoundingClientRect();
-          const fieldRect=reflexField.getBoundingClientRect();
-          showPawEffect(reflexField,targetRect.left+targetRect.width/2-fieldRect.left,targetRect.top+targetRect.height/2-fieldRect.top);
           playSfx("pickup");
         }
         reflexScore = isBomb ? Math.max(0, reflexScore - 15) : reflexScore + 10;
@@ -785,15 +793,14 @@
     Object.entries(jumpPlatformSources).forEach(([key, source]) => {
       const image = new Image();
       image.src = source;
-      image.onerror = () => console.error("Zıplama platformu görseli yüklenemedi.", source);
       jumpPlatformImages[key] = image;
     });
     const jumpPlatformSprites = {
-      green: { source: [70, 300, 630, 165], width: 102, height: 27, offsetX: 12, offsetY: 25 },
-      moving: { source: [96, 310, 576, 190], width: 102, height: 34, offsetX: 12, offsetY: 32 },
-      breaking: { source: [96, 310, 576, 190], width: 102, height: 34, offsetX: 12, offsetY: 32 },
-      spring: { source: [210, 300, 350, 300], width: 54, height: 46, offsetX: -12, offsetY: 43 },
-      springEffect: { source: [155, 330, 460, 270], width: 72, height: 42, offsetX: -3, offsetY: 39 },
+      green: { bounds: { x: 76, y: 306, width: 616, height: 156 } },
+      moving: { bounds: { x: 103, y: 319, width: 562, height: 170 } },
+      breaking: { bounds: { x: 101, y: 317, width: 566, height: 176 } },
+      spring: { bounds: { x: 219, y: 301, width: 330, height: 276 }, visibleWidth: 54 },
+      springEffect: { bounds: { x: 164, y: 337, width: 440, height: 240 }, visibleWidth: 62 },
     };
     const jumpWidth = jumpCanvas.width;
     const jumpHeight = jumpCanvas.height;
@@ -811,8 +818,10 @@
       const forceSpring = jumpPlatformSequence > 0 && jumpPlatformSequence % 5 === 0;
       const platformType = forceSpring ? "green" : type;
       jumpPlatformSequence++;
+      const width = platformType === "moving" ? 74 : 78;
+      const bounds = jumpPlatformSprites[platformType].bounds;
       return {
-        x, y, width: platformType === "moving" ? 74 : 78, height: 13,
+        x, y, width, height: width * bounds.height / bounds.width,
         type: platformType, direction: Math.random() < 0.5 ? -1 : 1,
         active: true,
         spring: platformType !== "breaking" && (forceSpring || Math.random() < 0.12),
@@ -853,24 +862,38 @@
       }
       jumpPlatforms.forEach((platform) => {
         if (!platform.active) return;
-        const spriteKey = platform.spring
-          ? performance.now() < platform.springEffectUntil ? "springEffect" : "spring"
-          : platform.type;
-        const sprite = jumpPlatformSprites[spriteKey];
-        const image = jumpPlatformImages[spriteKey];
-        if (image.complete && image.naturalWidth) {
+        const sprite = jumpPlatformSprites[platform.type];
+        const image = jumpPlatformImages[platform.type];
+        if (image.complete && image.naturalWidth > 0) {
+          const scale = platform.width / sprite.bounds.width;
           jumpContext.drawImage(
             image,
-            ...sprite.source,
-            platform.x - sprite.offsetX,
-            platform.y - sprite.offsetY,
-            sprite.width,
-            sprite.height,
+            platform.x - sprite.bounds.x * scale,
+            platform.y - sprite.bounds.y * scale,
+            image.naturalWidth * scale,
+            image.naturalHeight * scale,
           );
         } else {
           jumpContext.fillStyle = platform.type === "moving" ? "#399fd0"
             : platform.type === "breaking" ? "#9a6647" : "#39ae78";
           jumpContext.fillRect(platform.x, platform.y, platform.width, platform.height);
+        }
+        if (platform.spring) {
+          const springKey = performance.now() < platform.springEffectUntil ? "springEffect" : "spring";
+          const springSprite = jumpPlatformSprites[springKey];
+          const springImage = jumpPlatformImages[springKey];
+          if (springImage.complete && springImage.naturalWidth > 0) {
+            const scale = springSprite.visibleWidth / springSprite.bounds.width;
+            const visibleX = platform.x + (platform.width - springSprite.visibleWidth) / 2;
+            const visibleBottom = platform.y + 4;
+            jumpContext.drawImage(
+              springImage,
+              visibleX - springSprite.bounds.x * scale,
+              visibleBottom - (springSprite.bounds.y + springSprite.bounds.height) * scale,
+              springImage.naturalWidth * scale,
+              springImage.naturalHeight * scale,
+            );
+          }
         }
       });
       if (jumpPlayer) {
