@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#fff8fb" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="SevgiliKediler" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="assets/icon-192.png" />
+    <link rel="stylesheet" href="assets/site-access.css" />
+    <script>document.documentElement.classList.add("access-locked");</script>
     <title>Melike & Eren</title>
     <style>
       @font-face {
@@ -91,6 +97,36 @@
         display: grid;
         place-items: center;
         padding: 32px 16px;
+      }
+
+      .site-sound-toggle {
+        position: fixed !important;
+        z-index: 30;
+        top: max(12px, env(safe-area-inset-top)) !important;
+        right: max(12px, env(safe-area-inset-right)) !important;
+        width: 58px;
+        height: 58px;
+        min-height: 58px;
+        padding: 0;
+        border: 0;
+        border-radius: 14px;
+        background: transparent;
+        box-shadow: none;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      .site-sound-toggle img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      .site-sound-toggle:focus-visible {
+        outline: 3px solid #ee78ae;
+        outline-offset: 3px;
       }
 
       .cloud {
@@ -2142,8 +2178,13 @@
       button.drawing-back {
         flex: 0 0 auto;
         margin-top: 5px;
+        margin-right: 64px;
         padding: 10px 15px;
         font-size: 13px;
+      }
+
+      .mobile-drawing-exit {
+        display: none;
       }
 
       .drawing-workspace {
@@ -2177,7 +2218,7 @@
         height: 100%;
         border-radius: inherit;
         cursor: crosshair;
-        touch-action: none;
+        touch-action: pinch-zoom;
       }
 
       #drawingCanvas:focus-visible {
@@ -2782,7 +2823,7 @@
       @media (max-width: 560px) {
         .drawing-screen {
           align-items: start;
-          padding: 12px 10px;
+          padding: 76px 10px 12px;
         }
 
         .drawing-shell {
@@ -2807,6 +2848,23 @@
         button.drawing-back {
           padding: 9px 10px;
           font-size: 11px;
+        }
+
+        .mobile-drawing-exit {
+          position: fixed;
+          z-index: 5;
+          right: max(14px, env(safe-area-inset-right));
+          bottom: max(14px, env(safe-area-inset-bottom));
+          display: block;
+          min-height: 48px;
+          padding: 10px 16px;
+          border: 2px solid #fff;
+          border-radius: 999px;
+          background: linear-gradient(180deg, #fff, #ffd9e9);
+          color: #9e4c75;
+          font-weight: 900;
+          box-shadow: 0 5px 18px rgba(38, 112, 139, 0.24);
+          touch-action: manipulation;
         }
 
         .drawing-workspace {
@@ -2868,6 +2926,19 @@
     </style>
   </head>
   <body>
+    <section id="siteAccessGate" class="site-access-gate" aria-labelledby="siteAccessTitle">
+      <form id="siteAccessForm" class="site-access-card">
+        <h1 id="siteAccessTitle">♡ Melike &amp; Eren ♡</h1>
+        <p>Siteye girmek için şifreyi yaz.</p>
+        <input id="siteAccessPassword" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••" aria-label="Site şifresi" required />
+        <button type="submit">Giriş yap</button>
+        <p id="siteAccessError" class="site-access-error" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <script src="assets/site-access.js"></script>
+    <button id="siteSoundToggle" class="site-sound-toggle" type="button" aria-label="Sesi kapat" aria-pressed="true" title="Sesi kapat">
+      <img src="assets/voice-on.png" alt="" />
+    </button>
     <main class="page">
       <div class="aero-backdrop" aria-hidden="true">
         <div class="aero-sun"></div>
@@ -3136,6 +3207,7 @@
             Ortak çizimlere bağlanılıyor…
           </p>
         </div>
+        <button id="mobileDrawingExit" class="mobile-drawing-exit" type="button">Çizimden çık</button>
     </section>
     <div
         id="balloonLayer"
@@ -3170,6 +3242,8 @@
       const returnButton = document.querySelector("#returnToStart");
       const soundNote = document.querySelector("#soundNote");
       const popSound = document.querySelector("#popSound");
+      const siteSoundToggle = document.querySelector("#siteSoundToggle");
+      const soundPreferenceKey = "melike-eren-sound-enabled";
       const balloonLayer = document.querySelector("#balloonLayer");
       const drawingScreen = document.querySelector("#drawingScreen");
       const drawingCanvas = document.querySelector("#drawingCanvas");
@@ -3193,6 +3267,7 @@
       const redoDrawingButton = document.querySelector("#redoDrawing");
       const clearDrawingButton = document.querySelector("#clearDrawing");
       const backToSiteButton = document.querySelector("#backToSite");
+      const mobileDrawingExitButton = document.querySelector("#mobileDrawingExit");
       const liveClock = document.querySelector("#liveClock");
       const weatherReading = document.querySelector("#weatherReading");
       const popBubbleButton = document.querySelector("#popBubbleButton");
@@ -3211,6 +3286,52 @@
       const progressFill = document.querySelector("#progressFill");
       const memoryDialog = document.querySelector("#memoryDialog");
       const memoryDialogPhoto = document.querySelector("#memoryDialogPhoto");
+      let soundEnabled = true;
+      try {
+        soundEnabled = window.localStorage.getItem(soundPreferenceKey) !== "off";
+      } catch (error) {
+        console.error("Ses tercihi okunamadı.", error);
+      }
+
+      function updateSiteSoundToggle() {
+        const image = siteSoundToggle.querySelector("img");
+        image.src = soundEnabled ? "assets/voice-on.png" : "assets/voice-off.png";
+        siteSoundToggle.setAttribute("aria-pressed", String(soundEnabled));
+        siteSoundToggle.setAttribute("aria-label", soundEnabled ? "Sesi kapat" : "Sesi aç");
+        siteSoundToggle.title = soundEnabled ? "Sesi kapat" : "Sesi aç";
+      }
+
+      function setSiteSoundEnabled(isEnabled, persist = true) {
+        soundEnabled = isEnabled;
+        updateSiteSoundToggle();
+        if (persist) {
+          try {
+            window.localStorage.setItem(soundPreferenceKey, soundEnabled ? "on" : "off");
+          } catch (error) {
+            console.error("Ses tercihi kaydedilemedi.", error);
+          }
+        }
+        if (!soundEnabled) {
+          stopAmbience();
+          setAmbienceState(false);
+          popSound.pause();
+          popSound.currentTime = 0;
+        }
+      }
+
+      updateSiteSoundToggle();
+      siteSoundToggle.addEventListener("click", () => {
+        setSiteSoundEnabled(!soundEnabled);
+        if (soundEnabled) {
+          unlockSiteAudio();
+        }
+      });
+      window.addEventListener("storage", (event) => {
+        if (event.key === soundPreferenceKey) {
+          setSiteSoundEnabled(event.newValue !== "off", false);
+        }
+      });
+      window.addEventListener("pointerdown", unlockSiteAudio, { once: true, capture: true });
       const closeMemoryDialogButton = document.querySelector("#closeMemoryDialog");
       const memories = [
         { src: "assets/3r08opxq0ni5cysdcxcb.jpg", alt: "Melike ve Eren'in birlikte olduğu anı" },
@@ -3276,6 +3397,7 @@
       let drawingStrokes = [];
       let currentStroke = null;
       let activePointerId = null;
+      const activeDrawingTouchIds = new Set();
       let selectedDrawingColor = drawingColors[0].value;
       let drawingContext = null;
       let canvasPixelRatio = 1;
@@ -3496,10 +3618,30 @@
       drawingCanvas.addEventListener("pointermove", continueDrawing);
       drawingCanvas.addEventListener("pointerup", finishDrawing);
       drawingCanvas.addEventListener("pointercancel", finishDrawing);
+      window.addEventListener("pointerdown", (event) => {
+        if (drawingScreen.hidden || event.pointerType !== "touch") {
+          return;
+        }
+        activeDrawingTouchIds.add(event.pointerId);
+        if (activeDrawingTouchIds.size > 1) {
+          cancelCurrentDrawingStroke();
+        }
+      }, true);
+      window.addEventListener("pointerup", (event) => {
+        if (event.pointerType === "touch") {
+          activeDrawingTouchIds.delete(event.pointerId);
+        }
+      }, true);
+      window.addEventListener("pointercancel", (event) => {
+        if (event.pointerType === "touch") {
+          activeDrawingTouchIds.delete(event.pointerId);
+        }
+      }, true);
       undoDrawingButton.addEventListener("click", undoLastDrawingStroke);
       redoDrawingButton.addEventListener("click", redoLastDrawingStroke);
       clearDrawingButton.addEventListener("click", clearSavedDrawing);
       backToSiteButton.addEventListener("click", closeDrawingScreen);
+      mobileDrawingExitButton.addEventListener("click", closeDrawingScreen);
       window.addEventListener("resize", () => {
         if (!drawingScreen.hidden) {
           window.requestAnimationFrame(resizeDrawingCanvas);
@@ -3887,7 +4029,9 @@
             photoElement.addEventListener("click", () => openStickyNotePhoto(photoElement));
             photoElement.addEventListener("keydown", (event) => {
               if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
+                if (event.pointerType !== "touch") {
+                  event.preventDefault();
+                }
                 openStickyNotePhoto(photoElement);
               }
             });
@@ -4695,6 +4839,14 @@
       }
 
       function startDrawing(event) {
+        if (event.pointerType === "touch") {
+          activeDrawingTouchIds.add(event.pointerId);
+          if (activeDrawingTouchIds.size > 1) {
+            cancelCurrentDrawingStroke();
+            return;
+          }
+        }
+
         if (clearingDrawing || undoingDrawing || (event.pointerType === "mouse" && event.button !== 0)) {
           return;
         }
@@ -4719,8 +4871,14 @@
         if (!currentStroke || event.pointerId !== activePointerId) {
           return;
         }
+        if (event.pointerType === "touch" && activeDrawingTouchIds.size > 1) {
+          cancelCurrentDrawingStroke();
+          return;
+        }
 
-        event.preventDefault();
+        if (event.pointerType !== "touch") {
+          event.preventDefault();
+        }
         const bounds = drawingCanvas.getBoundingClientRect();
         const samples = typeof event.getCoalescedEvents === "function"
           ? event.getCoalescedEvents()
@@ -4747,14 +4905,31 @@
       }
 
       function finishDrawing(event) {
+        if (event && event.pointerType === "touch") {
+          activeDrawingTouchIds.delete(event.pointerId);
+        }
         if (!currentStroke || (event && event.pointerId !== activePointerId)) {
           return;
         }
 
+        if (event && event.type === "pointercancel") {
+          cancelCurrentDrawingStroke();
+          return;
+        }
         const completedStroke = currentStroke;
         currentStroke = null;
         activePointerId = null;
         queueDrawingStroke(completedStroke);
+      }
+
+      function cancelCurrentDrawingStroke() {
+        const pointerId = activePointerId;
+        currentStroke = null;
+        activePointerId = null;
+        if (pointerId !== null && drawingCanvas.hasPointerCapture(pointerId)) {
+          drawingCanvas.releasePointerCapture(pointerId);
+        }
+        redrawDrawing();
       }
 
       function updateMemoryProgress() {
@@ -4878,7 +5053,34 @@
         }
       }
 
+      function unlockSiteAudio() {
+        if (!soundEnabled) {
+          return;
+        }
+        const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextConstructor) {
+          return;
+        }
+        try {
+          if (!popAudioContext) {
+            popAudioContext = new AudioContextConstructor();
+          }
+          if (popAudioContext.state === "suspended") {
+            popAudioContext.resume().catch((error) => {
+              console.error("Ses bağlamı açılamadı.", error);
+            });
+          }
+        } catch (error) {
+          console.error("Ses bağlamı başlatılamadı.", error);
+        }
+      }
+
       async function toggleAmbience() {
+        if (!soundEnabled) {
+          soundNote.textContent = "Önce sağ üstteki ses düğmesinden sesi aç.";
+          soundNote.hidden = false;
+          return;
+        }
         ambienceToggle.disabled = true;
         soundNote.hidden = true;
         try {
@@ -4989,6 +5191,9 @@
       }
 
       function playPopSound() {
+        if (!soundEnabled) {
+          return;
+        }
         soundNote.hidden = true;
 
         let context = null;
