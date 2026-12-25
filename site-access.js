@@ -10,16 +10,18 @@
     return;
   }
 
-  // Eski oturum kalıntısı varsa temizle ki her girişte şifre istesin
   try {
-    window.localStorage.removeItem(sessionKey);
-    window.sessionStorage.removeItem(sessionKey);
+    const alreadyGranted = window.localStorage.getItem(sessionKey) === "granted"
+      || window.sessionStorage.getItem(sessionKey) === "granted";
+    if (alreadyGranted) {
+      window.localStorage.setItem(sessionKey, "granted");
+      gate.hidden = true;
+      document.documentElement.classList.remove("access-locked");
+      return;
+    }
   } catch (error) {
-    console.error("Eski erişim durumu temizlenemedi.", error);
+    console.error("Site erişim durumu okunamadı.", error);
   }
-
-  gate.hidden = false;
-  document.documentElement.classList.add("access-locked");
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -30,8 +32,14 @@
       return;
     }
 
-    message.textContent = "";
-    password.value = "";
+    try {
+      window.localStorage.setItem(sessionKey, "granted");
+    } catch (error) {
+      message.textContent = "Oturum açılamadı. Tarayıcı depolama iznini kontrol et.";
+      console.error("Site erişim durumu kaydedilemedi.", error);
+      return;
+    }
+
     gate.hidden = true;
     document.documentElement.classList.remove("access-locked");
   });
