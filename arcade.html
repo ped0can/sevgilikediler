@@ -877,13 +877,13 @@
 
       jumpOrientationListener = (event) => {
         if (!jumpRunning || !Number.isFinite(event.gamma)) return;
-        const deadzone = 5;
-        const maxTilt = 28;
+        const deadzone = 2.5;
+        const maxTilt = 18;
         const magnitude = Math.abs(event.gamma);
         const target = magnitude <= deadzone
           ? 0
           : Math.sign(event.gamma) * Math.min(1, (magnitude - deadzone) / (maxTilt - deadzone));
-        jumpTiltMovement += (target - jumpTiltMovement) * 0.2;
+        jumpTiltMovement += (target - jumpTiltMovement) * 0.35;
       };
       window.addEventListener("deviceorientation", jumpOrientationListener);
       return true;
@@ -997,8 +997,8 @@
       const delta = Math.min(2, jumpLastFrame ? (timestamp - jumpLastFrame) / 16.67 : 1);
       jumpLastFrame = timestamp;
       const previousBottom = jumpPlayer.y + jumpPlayer.height;
-      const movement = jumpPointerDirection || (jumpKeys.left ? -1 : jumpKeys.right ? 1 : jumpTiltMovement);
-      jumpPlayer.x += movement * 5 * delta;
+      const directMovement = jumpPointerDirection || (jumpKeys.left ? -1 : jumpKeys.right ? 1 : 0);
+      jumpPlayer.x += (directMovement ? directMovement * 5 : jumpTiltMovement * 8) * delta;
       if (jumpPlayer.x < -jumpPlayer.width) jumpPlayer.x = jumpWidth;
       if (jumpPlayer.x > jumpWidth) jumpPlayer.x = -jumpPlayer.width;
       jumpPlayer.velocityY += 0.32 * delta;
