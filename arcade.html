@@ -41,9 +41,17 @@
     .memory-card span { color:#fff; font-size:clamp(19px,5vw,32px); }
     .memory-card.flipped,.memory-card.matched { background:linear-gradient(145deg,#fff,#dcf8ef); }
     .memory-card.matched { border-color:#68c8a5; }
-    .reflex-field { position:relative; width:min(100%,520px); height:clamp(300px,55vh,440px); margin:12px auto; overflow:hidden; border:3px solid #fff; border-radius:18px; background:radial-gradient(circle at 50% 35%,#376f9e,#15255d 75%); touch-action:manipulation; }
+    .reflex-wrap { position:relative; width:min(100%,520px); margin:12px auto; }
+    .reflex-field { position:relative; width:100%; height:clamp(300px,55vh,440px); overflow:hidden; border:3px solid #fff; border-radius:18px; background:radial-gradient(circle at 50% 35%,#376f9e,#15255d 75%); touch-action:manipulation; }
     .reflex-target { position:absolute; display:grid; width:68px; height:68px; place-items:center; padding:5px; border:0; border-radius:50%; background:rgba(255,255,255,.18); font-size:42px; transform:translate(-50%,-50%); touch-action:manipulation; }
     .reflex-target img { width:100%; height:100%; object-fit:contain; image-rendering:pixelated; }
+    .reflex-paw-layer { position:absolute; z-index:4; inset:0; overflow:hidden; pointer-events:none; }
+    .reflex-paw-effect { position:absolute; width:64px; height:84px; object-fit:contain; image-rendering:pixelated; pointer-events:none; animation:reflex-paw-swipe 420ms cubic-bezier(.2,.85,.35,1) both; }
+    @keyframes reflex-paw-swipe {
+      0% { left:var(--pati-start-x); top:var(--pati-start-y); opacity:0; transform:translate(-50%,-50%) scale(.42) scaleX(var(--pati-flip)); }
+      38%,62% { left:var(--pati-target-x); top:var(--pati-target-y); opacity:1; transform:translate(-50%,-50%) scale(.9) scaleX(var(--pati-flip)); }
+      100% { left:var(--pati-start-x); top:var(--pati-start-y); opacity:0; transform:translate(-50%,-50%) scale(.42) scaleX(var(--pati-flip)); }
+    }
     .jump-canvas { background:linear-gradient(#b4edff,#e8fdff); }
     .catch-hud { position:absolute; z-index:2; top:10px; left:12px; display:flex; gap:4px; }
     .catch-hud img { width:30px; height:30px; object-fit:contain; }
@@ -140,12 +148,15 @@
       <section id="reflexPanel" class="game-panel" aria-label="Hızlı pati refleks oyunu">
         <div class="game-head"><strong id="reflexScore">Skor 0 · 30 sn</strong><div class="game-actions"><button id="reflexStart" type="button">Başlat</button></div></div>
         <p class="game-help">Balıklara dokun, bombalardan kaçın!</p>
-        <div id="reflexField" class="reflex-field" aria-label="Balıklara ve bombalara dokunma alanı"></div>
+        <div class="reflex-wrap">
+          <div id="reflexField" class="reflex-field" aria-label="Balıklara ve bombalara dokunma alanı"></div>
+          <div id="reflexPawLayer" class="reflex-paw-layer" aria-hidden="true"></div>
+        </div>
         <p id="reflexStatus" class="status">30 saniyede kaç balık yakalayabilirsin?</p>
       </section>
       <section id="jumpPanel" class="game-panel" aria-label="Zıplayan kedi oyunu">
         <div class="game-head"><strong id="jumpScore">Yükseklik 0</strong><div class="game-actions"><button id="jumpStart" type="button">Başlat</button></div></div>
-        <p class="game-help">← → tuşları veya ekranın sol/sağ tarafına dokunarak kediyi yönlendir.</p>
+        <p class="game-help">Telefonu eğ, ← → tuşlarını kullan veya ekranın sol/sağ tarafına dokun.</p>
         <canvas id="jumpCanvas" class="jump-canvas" width="420" height="520" tabindex="0" aria-label="Zıplayan kedi oyun alanı"></canvas>
         <p id="jumpStatus" class="status">Platformlara zıplayıp yüksel!</p>
       </section>
@@ -317,12 +328,13 @@
       if (jumpRunning) {
         jumpRunning = false;
         cancelAnimationFrame(jumpFrameId);
-        jumpPointerDirection = 0;
-        jumpKeys.left = false;
-        jumpKeys.right = false;
+        stopJumpOrientation();
         drawJump();
         document.querySelector("#jumpStatus").textContent = "Oyun durduruldu.";
       }
+      jumpStartToken++;
+      jumpStartPending = false;
+      stopJumpOrientation();
       if (memoryFlipTimer !== null) {
         clearTimeout(memoryFlipTimer);
         memoryFlipTimer = null;
@@ -699,12 +711,39 @@
 
     // Thirty-second fish-and-bomb reflex game
     const reflexField = document.querySelector("#reflexField");
+    const reflexPawLayer = document.querySelector("#reflexPawLayer");
+    const reflexPawAsset = "assets/pati.png";
+    let reflexPawErrorLogged = false;
     let reflexScore = 0;
     let reflexSeconds = 30;
     let reflexEndsAt = 0;
     let reflexTargetTimer = null;
     let reflexClockTimer = null;
     let reflexRunning = false;
+
+    function showReflexPawEffect(targetX, targetY) {
+      const bounds = reflexPawLayer.getBoundingClientRect();
+      const fromLeft = Math.random() < 0.5;
+      const effect = document.createElement("img");
+      effect.className = "reflex-paw-effect";
+      effect.src = reflexPawAsset;
+      effect.alt = "";
+      effect.style.setProperty("--pati-start-x", `${fromLeft ? 30 : bounds.width - 30}px`);
+      effect.style.setProperty("--pati-start-y", `${bounds.height - 22}px`);
+      effect.style.setProperty("--pati-target-x", `${targetX}px`);
+      effect.style.setProperty("--pati-target-y", `${targetY}px`);
+      effect.style.setProperty("--pati-flip", fromLeft ? "1" : "-1");
+      effect.addEventListener("error", () => {
+        effect.remove();
+        if (!reflexPawErrorLogged) {
+          reflexPawErrorLogged = true;
+          console.error("Hızlı Pati görseli yüklenemedi.", reflexPawAsset);
+        }
+      }, { once: true });
+      effect.addEventListener("animationend", () => effect.remove(), { once: true });
+      reflexPawLayer.appendChild(effect);
+      window.setTimeout(() => effect.remove(), 500);
+    }
 
     function spawnReflexTarget() {
       if (!reflexRunning) return;
@@ -726,6 +765,9 @@
           playSfx("bomb");
         } else {
           playSfx("pickup");
+          const rect = target.getBoundingClientRect();
+          const layerRect = reflexPawLayer.getBoundingClientRect();
+          showReflexPawEffect(rect.left + rect.width / 2 - layerRect.left, rect.top + rect.height / 2 - layerRect.top);
         }
         reflexScore = isBomb ? Math.max(0, reflexScore - 15) : reflexScore + 10;
         document.querySelector("#reflexScore").textContent = `Skor ${reflexScore} · ${reflexSeconds} sn`;
@@ -803,6 +845,49 @@
     let jumpLastFrame = 0;
     let jumpPointerDirection = 0;
     let jumpPlatformSequence = 0;
+    let jumpTiltMovement = 0;
+    let jumpOrientationListener = null;
+    let jumpStartPending = false;
+    let jumpStartToken = 0;
+
+    function stopJumpOrientation() {
+      if (jumpOrientationListener) {
+        window.removeEventListener("deviceorientation", jumpOrientationListener);
+        jumpOrientationListener = null;
+      }
+      jumpTiltMovement = 0;
+      jumpPointerDirection = 0;
+      jumpKeys.left = false;
+      jumpKeys.right = false;
+    }
+
+    async function enableJumpOrientation() {
+      const Orientation = window.DeviceOrientationEvent;
+      const isTouchDevice = navigator.maxTouchPoints > 0 || "ontouchstart" in window;
+      if (!isTouchDevice || !Orientation) return false;
+
+      if (typeof Orientation.requestPermission === "function") {
+        try {
+          if (await Orientation.requestPermission() !== "granted") return false;
+        } catch (error) {
+          if (error?.name !== "NotAllowedError") console.error("Eğim sensörü izni alınamadı.", error);
+          return false;
+        }
+      }
+
+      jumpOrientationListener = (event) => {
+        if (!jumpRunning || !Number.isFinite(event.gamma)) return;
+        const deadzone = 5;
+        const maxTilt = 28;
+        const magnitude = Math.abs(event.gamma);
+        const target = magnitude <= deadzone
+          ? 0
+          : Math.sign(event.gamma) * Math.min(1, (magnitude - deadzone) / (maxTilt - deadzone));
+        jumpTiltMovement += (target - jumpTiltMovement) * 0.2;
+      };
+      window.addEventListener("deviceorientation", jumpOrientationListener);
+      return true;
+    }
 
     function createJumpPlatform(x, y, type) {
       const forceSpring = jumpPlatformSequence > 0 && jumpPlatformSequence % 5 === 0;
@@ -820,8 +905,22 @@
       };
     }
 
-    function startJump() {
+    async function startJump() {
       if (!playerName) { nameModal.hidden = false; return; }
+      if (jumpStartPending) return;
+      jumpStartPending = true;
+      const startToken = ++jumpStartToken;
+      stopJumpOrientation();
+      let tiltEnabled = false;
+      try {
+        tiltEnabled = await enableJumpOrientation();
+      } finally {
+        if (startToken !== jumpStartToken) {
+          stopJumpOrientation();
+          return;
+        }
+        jumpStartPending = false;
+      }
       cancelAnimationFrame(jumpFrameId);
       jumpPlatformSequence = 0;
       jumpPlayer = { x: 188, y: 404, width: 44, height: 42, velocityY: -9.5 };
@@ -837,7 +936,9 @@
       jumpLastFrame = 0;
       jumpPointerDirection = 0;
       document.querySelector("#jumpScore").textContent = "Yükseklik 0";
-      document.querySelector("#jumpStatus").textContent = `${playerName}, zıplamaya başla!`;
+      document.querySelector("#jumpStatus").textContent = tiltEnabled
+        ? `${playerName}, telefonu eğerek yönlendir veya ekrana dokun!`
+        : `${playerName}, ok tuşlarıyla veya ekrana dokunarak yönlendir!`;
       jumpFrameId = requestAnimationFrame(stepJump);
       jumpCanvas.focus();
     }
@@ -896,7 +997,7 @@
       const delta = Math.min(2, jumpLastFrame ? (timestamp - jumpLastFrame) / 16.67 : 1);
       jumpLastFrame = timestamp;
       const previousBottom = jumpPlayer.y + jumpPlayer.height;
-      const movement = jumpPointerDirection || (jumpKeys.left ? -1 : jumpKeys.right ? 1 : 0);
+      const movement = jumpPointerDirection || (jumpKeys.left ? -1 : jumpKeys.right ? 1 : jumpTiltMovement);
       jumpPlayer.x += movement * 5 * delta;
       if (jumpPlayer.x < -jumpPlayer.width) jumpPlayer.x = jumpWidth;
       if (jumpPlayer.x > jumpWidth) jumpPlayer.x = -jumpPlayer.width;
@@ -969,6 +1070,7 @@
       if (!jumpRunning) return;
       jumpRunning = false;
       cancelAnimationFrame(jumpFrameId);
+      stopJumpOrientation();
       drawJump();
       document.querySelector("#jumpStatus").textContent = `Oyun bitti! ${playerName}: ${jumpScoreValue} puan`;
       playSfx("gameOver");
